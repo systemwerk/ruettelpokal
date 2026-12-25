@@ -311,5 +311,7 @@ async function los() {
 const titelBild = t => b.titel(t, neig);
 function sicht() { const v = visualViewport; document.documentElement.style.setProperty('--sicht', Math.round(v ? v.height : innerHeight) + 'px'); if (v && v.offsetTop) scrollTo(0, 0); gfx.groesse(); }
 visualViewport?.addEventListener('resize', sicht); addEventListener('resize', sicht); addEventListener('orientationchange', () => setTimeout(sicht, 250)); sicht();
+// Zweiter Herausforderungs-Link im selben Tab: neu laden, sonst bliebe die alte stehen. Ein Pokal ist gespeichert.
+addEventListener('hashchange', () => { if (/[#&]d=/.test(location.hash)) location.reload(); });
 requestAnimationFrame(takt); los();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

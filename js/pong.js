@@ -183,15 +183,26 @@ export async function spielePong({ eltern, namen = ['LINKS', 'RECHTS'], seed = (
     const z = neu(seed, bis), ende = new AbortController(), sig = { signal: ende.signal };
     const mq = q => { try { return matchMedia(q).matches; } catch { return false; } };
     const ui = { namen: [String(namen[0] ?? 'A'), String(namen[1] ?? 'B')], t: 0, bereit: [false, false], pause: false,
-      ruhig: mq('(prefers-reduced-motion: reduce)'), tasten: !mq('(pointer: coarse)'), ruettelBis: [0, 0], spur: [] };
+      ruhig: mq('(prefers-reduced-motion: reduce)'), tasten: !mq('(pointer: coarse)'), ruettelBis: [0, 0], spur: [], t0pause: 0 };
     const el = (tag, kl, vater) => { const e = document.createElement(tag); e.className = kl; vater.appendChild(e); return e; };
     const wurzel = el('div', 'dd-wurzel', eltern); wurzel.setAttribute('role', 'application'); wurzel.setAttribute('aria-label', NAME);
     el('style', '', wurzel).textContent = CSS;
     el('div', 'dd-zone dd-zone1', wurzel);
     const buehne = el('div', 'dd-buehne', wurzel), cv = el('canvas', '', buehne);
     el('div', 'dd-zone dd-zone0', wurzel);
-    const knopf = (kl, name, tun) => { const b = el('button', kl, buehne); b.type = 'button'; b.setAttribute('aria-label', name); b.addEventListener('click', e => { e.stopPropagation(); FX.taste(); tun(); }, sig); return b; };
-    const bPause = knopf('dd-pause', 'Pause', () => pause(true));
+    // Tasten reagieren auf den Finger selbst: liegen beide Daumen auf, schickt der Browser fuer einen
+    // dritten Finger kein „click“. Pause greift beim Aufsetzen, die Tasten im Pausenbild erst beim Loslassen.
+    const knopf = (kl, name, tun, sofort) => {
+      const b = el('button', kl, buehne); b.type = 'button'; b.setAttribute('aria-label', name); let unten = -1;
+      const los_ = () => { FX.taste(); tun(); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); starten(); if (sofort) los_(); else unten = e.pointerId; }, sig);
+      b.addEventListener('pointerup', e => { const r = b.getBoundingClientRect(), drin = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (unten === e.pointerId && drin && ui.t0pause + 250 < performance.now()) los_(); unten = -1; }, sig);
+      b.addEventListener('pointercancel', () => { unten = -1; }, sig);
+      b.addEventListener('click', e => { if (e.detail === 0) los_(); }, sig); // Tastatur und Vorlesehilfen
+      return b;
+    };
+    const bPause = knopf('dd-pause', 'Pause', () => pause(true), true);
     const bWeiter = knopf('', 'Weiter', () => pause(false)), bAbbruch = knopf('', 'Abbruch', () => schluss(null));
     for (const [b, k] of [[bWeiter, 'weiter'], [bAbbruch, 'abbruch']]) {
       const [x, y, w, h] = KNOPF[k];
@@ -215,7 +226,7 @@ export async function spielePong({ eltern, namen = ['LINKS', 'RECHTS'], seed = (
     }
     function pause(an) {
       if (z.phase === 'ende' || ui.pause === an) return;
-      ui.pause = an; zuletzt = 0; finger.clear(); tast.clear();
+      ui.pause = an; zuletzt = 0; tast.clear(); if (an) ui.t0pause = performance.now();
       bPause.style.display = an ? 'none' : ''; bWeiter.style.display = bAbbruch.style.display = an ? '' : 'none';
       if (an) bWeiter.focus({ preventScroll: true }); else ui.sperre = .6; // kurz Luft holen, bevor der Ball weiterfliegt
     }

@@ -46,6 +46,10 @@ if (teil === 'alles') { // Herausforderung annehmen und ein ganzes Rennen mit zw
   await s.locator('.taste', { hasText: 'Zurückschicken' }).waitFor({ timeout: 5000 }); await s.waitForTimeout(700); await bild('h3-ergebnis'); const r = await s.evaluate(() => JSON.parse(localStorage.rp_rekorde).sprint); pruef(r?.length === 1 && r[0].n === 'LEO' && r[0].w > 8 && r[0].w < 40, 'Rekord gespeichert ' + JSON.stringify(r)); await c.close();
 }
 if (teil === 'alles') for (const h of ['#d=bob&p=abc&n=X&s=1', '#d=quatsch&p=1&n=X&s=1', '#d=bob&p=60&n=%3Cimg%20src=x%3E&s=1', '#%E0%A4%A']) { const { s, c, druecke } = await neu('hoch', h); await druecke('Einschalten'); await s.waitForTimeout(1700); pruef(await s.locator('img').count() === 0 && await s.locator('.taste').count() > 0, 'kaputter Link ' + h); await c.close(); }
+if (teil === 'alles' || teil === 'link') {
+  const { s, c, druecke } = await neu('hoch', '#d=sprint&p=10.02&n=OMA&s=77'); await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Annehmen' }).waitFor(); await s.evaluate(() => { location.hash = '#d=kueste&p=80&n=LEO&s=5'; }); await s.waitForTimeout(600);
+  await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Annehmen' }).waitFor(); await s.waitForTimeout(200); const w = await s.locator('#ansage').textContent(); pruef(w.startsWith('LEO'), 'Zweiter Link im selben Tab: ' + w); await c.close();
+}
 if (teil === 'alles' || teil === 'duell') { // Duell zu zweit: zwei Finger setzen auf, danach faellt jeder Ball durch
   const c = await br.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'de-DE' });
   await c.addInitScript(() => { let z = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => o(() => { z += window.__schnell || 16; f(z); }); });

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Daumenduell – Testseite</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2e2c9b; color: #fff; font: 16px/1.4 monospace; }
+  main { padding: 24px; }
+  button { font: inherit; padding: 12px 20px; }
+</style>
+</head>
+<body>
+<main>
+  <p>Testseite für <b>js/pong.js</b>. Zusätze in der Adresse: <code>?a=NAME&amp;b=NAME&amp;bis=7&amp;seed=1</code></p>
+  <button id="start">Partie starten</button>
+  <p id="ergebnis"></p>
+</main>
+<script type="module">
+  import { spielePong, NAME, HILFE } from '../js/pong.js';
+  const q = new URLSearchParams(location.search), aus = document.getElementById('ergebnis');
+  async function partie() {
+    const opt = { eltern: document.body, namen: [q.get('a') || 'ÄNNCHEN', q.get('b') || 'OPA WILLI'], schau: (z, ui) => { window.__z = z; window.__ui = ui; } };
+    if (q.get('bis')) opt.bis = +q.get('bis');
+    if (q.get('seed')) opt.seed = +q.get('seed');
+    window.__erg = undefined;
+    const erg = await spielePong(opt);
+    window.__erg = erg; window.__z = null;
+    aus.textContent = NAME + ': ' + (erg ? `Sieger ${erg.sieger}, Stand ${erg.stand.join(':')}` : 'abgebrochen') + ' – ' + HILFE;
+  }
+  document.getElementById('start').addEventListener('click', partie);
+  if (q.get('auto') !== '0') partie();
+</script>
+</body>
+</html>
