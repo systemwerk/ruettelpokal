@@ -130,6 +130,7 @@ function haelfte(z, ui, i) { // alles aus Sicht von Spieler i, fuer i = 1 gedreh
     else { zeile = z.stand[1 - i] - z.stand[i] === 1 ? 'KNAPP DANEBEN' : 'NÄCHSTES MAL'; fz = 15; }
     if (z.pt > 1.5 && an) klein = 'TIPPEN = WEITER';
   }
+  if (ui.pause) return; // dort steht dann „PAUSE“
   if (zeile) schrift(zeile, FW / 2, 256, fz, { sy: 2, m: 'm', dreh: d });
   if (klein) schrift(klein, FW / 2, 278, 12, { m: 'm', dreh: d });
 }
@@ -273,7 +274,7 @@ export async function spielePong({ eltern, namen = ['LINKS', 'RECHTS'], seed = (
         else if (art === 'schlag') klang({ f: i ? 587 : 440, d: .05, l: .2, w: .4 });
         else if (art === 'ruettel') { klang({ f: i ? 587 : 440, f2: 1400, d: .12, l: .22, w: .2 }); summ(15); ui.ruettelBis[i] = ui.t + .7; }
         else if (art === 'punkt') { FX.treffer(); summ(40); }
-        else if (art === 'ende') { FX.rekord(); summ([60, 60, 120]); hymne = setTimeout(() => { ui.hymne = true; spielHymne(ui.namen[i]); }, 900); }
+        else if (art === 'ende') { bPause.style.display = 'none'; FX.rekord(); summ([60, 60, 120]); hymne = setTimeout(() => { ui.hymne = true; spielHymne(ui.namen[i]); }, 900); }
       }
       z.ereignisse.length = 0;
     }

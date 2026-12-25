@@ -10,8 +10,9 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const meldungen = [];
 async function seite(opt, zusatz) {
   const ctx = await browser.newContext(opt), page = await ctx.newPage();
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') meldungen.push(m.type() + ': ' + m.text()); });
+  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/favicon/.test(m.location().url)) meldungen.push(m.type() + ': ' + m.text()); });
   page.on('pageerror', e => meldungen.push('pageerror: ' + e.message));
+  page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) meldungen.push(r.status() + ' ' + r.url()); });
   await page.goto(URL_ + zusatz); await page.waitForFunction(() => window.__z);
   return { ctx, page };
 }
@@ -23,6 +24,7 @@ const xZu = (g, fx) => g.l + ((fx - 120) / (1.2 * 240) + .5) * g.w; // Umkehrung
 // ---- 1. Handy hochkant, zwei Daumen gleichzeitig, ganze Partie bis 7 ----
 {
   const { ctx, page } = await seite({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }, '?seed=5');
+  // Jede Meldung nennt alle aufliegenden Finger. Einzeln abheben kann diese Schnittstelle nicht: touchEnd hebt alle.
   const cdp = await ctx.newCDPSession(page), tip = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2], radiusX: 12, radiusY: 12, force: 1 })) });
   let g = await lage(page);
   ok(g.z.phase === 'warten', 'wartet auf beide Daumen');
@@ -41,26 +43,27 @@ const xZu = (g, fx) => g.l + ((fx - 120) / (1.2 * 240) + .5) * g.w; // Umkehrung
     g = await lage(page); if (!g.z || g.z.phase === 'ende') break;
     const t = (Date.now() - t0) / 1000;
     // unten spielt gut, oben mit wanderndem Fehler; beide Finger bewegen sich im selben Ereignis
-    const a = xZu(g, g.z.bx + Math.sin(t * 2.1) * 12), b = xZu(g, g.z.bx + Math.sin(t * 1.3) * 34);
+    const a = xZu(g, g.z.bx + Math.sin(t * 2.1) * 12), b = xZu(g, g.z.bx + Math.sin(t * 1.3) * 29);
     const pts = [[a, yU, 0], [b, yO, 1]];
     if (g.z.phase === 'spiel' && n % 2) { await tip('touchMove', pts); gegen++; }
     if (g.z.phase === 'aufschlag') await tip('touchMove', [[xZu(g, 120 + Math.sin(t) * 60), yU, 0], [xZu(g, 120 - Math.sin(t) * 60), yO, 1]]);
     if (g.z.phase === 'spiel' && bilder < 3 && g.z.stand[0] + g.z.stand[1] >= bilder * 2 && g.z.by > 90 && g.z.by < 230) await bild(page, '3-spiel-' + ++bilder);
     if (!pausiert && g.z.stand[0] + g.z.stand[1] >= 3 && g.z.phase === 'spiel') {
       pausiert = true; // dritter Finger tippt die Pausentaste, waehrend beide Daumen aufliegen
-      await tip('touchStart', [...pts, [pb[2], pb[3], 2]]); await tip('touchEnd', pts); await page.waitForTimeout(250);
+      await tip('touchStart', [...pts, [pb[2], pb[3], 2]]); await page.waitForTimeout(250);
       let p = await lage(page); ok(p.pause === true, 'Pausentaste haelt an (dritter Finger)'); await bild(page, '4-pause');
-      await tip('touchMove', [[60, yU, 0], [300, yO, 1]]); await page.waitForTimeout(400);
+      await tip('touchMove', [[60, yU, 0], [300, yO, 1], [pb[2], pb[3], 2]]); await page.waitForTimeout(400);
       const q = await lage(page); ok(q.z.bx === p.z.bx && q.z.by === p.z.by && q.z.s[0] === p.z.s[0], 'in der Pause steht alles still');
       const w = await page.evaluate(() => { const r = document.querySelector('[aria-label="Weiter"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; });
       ok(w[2] >= 44 && w[3] >= 44, `Weiter-Taste ${w[2].toFixed(0)}x${w[3].toFixed(0)} px`);
-      const tippe = async () => { await page.waitForTimeout(300); await tip('touchStart', [...pts, [w[0], w[1], 3]]); await page.waitForTimeout(60); await tip('touchEnd', pts); await page.waitForTimeout(150); };
-      await tippe(); // Daumen bleiben liegen, ein weiterer Finger tippt
+      const tippe = async () => { await tip('touchEnd', []); await page.waitForTimeout(300); await tip('touchStart', [[w[0], w[1], 3]]); await page.waitForTimeout(60); await tip('touchEnd', []); await page.waitForTimeout(150); };
+      await tippe(); await tip('touchStart', pts);
       p = await lage(page); ok(p.pause === false, 'Weiter setzt fort');
       // Seite geht in den Hintergrund
       await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
       await page.waitForTimeout(100); p = await lage(page); ok(p.pause === true, 'Hintergrund haelt an');
       await tippe(); p = await lage(page); ok(p.pause === false, 'Weiter nach dem Hintergrund');
+      await tip('touchStart', pts);
     }
     n++; await page.waitForTimeout(12);
   }
@@ -78,7 +81,7 @@ const xZu = (g, fx) => g.l + ((fx - 120) / (1.2 * 240) + .5) * g.w; // Umkehrung
   const { ctx, page } = await seite({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }, '?seed=2');
   const g = await lage(page); ok((667 - g.h) / 2 >= 60, `kleines Handy: Feld ${g.w.toFixed(0)}x${g.h.toFixed(0)}, Streifen ${Math.round((667 - g.h) / 2)} px`);
   ok(await page.evaluate(() => window.__ui.ruhig === true), '„weniger Bewegung“ erkannt');
-  await page.touchscreen.tap(187, 333); await page.waitForTimeout(150); await bild(page, '6-klein-pause');
+  await page.touchscreen.tap(187, 333); await page.waitForTimeout(400); await bild(page, '6-klein-pause');
   await page.touchscreen.tap(...await page.evaluate(() => { const r = document.querySelector('[aria-label="Abbruch"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
   await page.waitForTimeout(150);
   ok(await page.evaluate(() => window.__erg === null && !document.querySelector('.dd-wurzel')), 'Abbruch liefert null und raeumt auf');
