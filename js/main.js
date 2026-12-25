@@ -294,7 +294,8 @@ async function rekordTafel() { zeige(t => b.rekorde(lade('rekorde', {}), t), 6, 
 async function los() {
   const gegner = ausLink();
   await frage(f => [taste({ id: 1, t: 'Einschalten', haupt: true, gross: true }, f), satz('Zwei Daumen genügen. Mit Ton macht es mehr Spaß.')]);
-  if (!ruhig.matches) { FX.laden(); zeige(b.laden, 6); deck.replaceChildren(); await new Promise(r => setTimeout(r, 1300)); }
+  if (!ruhig.matches) { FX.laden(); zeige(b.laden, 14, 'Lädt'); deck.replaceChildren(); const roehre = $('roehre');
+    setTimeout(() => roehre.classList.add('laedt'), 500); setTimeout(() => roehre.classList.remove('laedt'), 1600); await new Promise(r => setTimeout(r, 2200)); }
   if (gegner) {
     spielHymne(gegner.n); zeige(t => b.fordert(gegner, gegner.sp, t), 2, `${gegner.n} fordert dich heraus: ${gegner.sp.name}, ${gegner.sp.wert(gegner.w)}`);
     if (await wahl([{ id: 1, t: 'Annehmen', haupt: true, gross: true }, { id: 0, t: 'Zum Titel' }], { zurueck: 0 })) { const n = await meinName(); if (n) await einzeln(gegner.sp, n, gegner); }

@@ -144,7 +144,7 @@ export const FX = {
   taste: () => klang({ f: 660, f2: 880, d: .03, l: .12 }),
   weiter: () => { klang({ f: 'C5', d: .05, l: .2 }); klang({ f: 'G5', d: .09, l: .2, nach: .06 }); },
   falsch: () => klang({ f: 150, f2: 90, d: .16, l: .25, art: 'saege' }),
-  laden: () => { for (let i = 0; i < 22; i++) klang({ art: 'saege', f: 300 + Math.random() * 1500, d: .035, l: .06, nach: i * .05 }); },
+  laden: () => { for (let i = 0; i < 32; i++) klang({ art: 'saege', f: 300 + Math.random() * 1500, d: .035, l: .06, nach: i * .05 }); },
   tritt: s => klang({ art: 'rausch', f: s ? .5 : .62, d: .018, l: .16, filter: 2200 }),
   schuss: () => { klang({ art: 'rausch', f: 1, f2: .3, d: .16, l: .7, filter: 6000, filter2: 500 }); klang({ art: 'dreieck', f: 220, f2: 40, d: .1, l: .6 }); },
   treffer: () => { klang({ f: 1320, d: .05, l: .22, w: .5 }); klang({ f: 1760, d: .16, l: .2, nach: .05, w: .5 }); },

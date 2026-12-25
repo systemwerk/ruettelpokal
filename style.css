@@ -19,6 +19,9 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 
 #geraet { height: var(--sicht, 100dvh); display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; }
 #roehre { background: var(--rand); padding: calc(var(--oben) + 8px) 8px 8px; display: flex; justify-content: center; }
+/* Ladestreifen im Rand: wandern gleichmaessig, kein Flackern */
+#roehre.laedt { background: repeating-linear-gradient(#706deb 0 7px, #edf171 7px 12px, #2e2c9b 12px 21px, #75cec8 21px 26px, #8e3c97 26px 35px, #56ac4d 35px 40px) 0 0 / 100% 40px; animation: streifen .5s linear infinite; }
+@keyframes streifen { to { background-position: 0 40px; } }
 #bild { display: block; width: min(100%, calc((var(--sicht, 100dvh) * .54) * 4 / 3)); aspect-ratio: 4 / 3; image-rendering: pixelated; background: #000; }
 .tippt #bild { width: min(100%, calc((var(--sicht, 100dvh) * .42) * 4 / 3)); }
 #leiste { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 calc(var(--rechts) + 12px) 0 calc(var(--links) + 12px); border-top: 4px solid var(--gehaeuse-kante); }

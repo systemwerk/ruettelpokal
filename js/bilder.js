@@ -10,14 +10,17 @@ const REGEN = [6, 14, 3, 13, 7, 10, 8, 2, 9]; // Farbfolge der Rasterbalken
 const balken = t => y => REGEN[((Math.floor(y / 3 - t * 9) % 18) + 18) % 18 >> 1];
 export const advent = (d = new Date()) => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() < 7);
 
+// Startbild im 40-Spalten-Raster: Kopfzeilen, READY., dann tippt sich der Ladebefehl ein.
+const zeile = (n, s) => g.text(s, 0, 8 + n * 8, 14), BEFEHL = 'LOAD"POKAL",8,1';
+const cursor = (sp, n, t) => { if (t % .7 < .35) g.rect(sp * 8, 8 + n * 8, 8, 8, 14); };
+function kopf() { g.cls(6); zeile(1, '   **** RÜTTELPOKAL BASIC V2 ****'); zeile(3, ' 64K RAM SYSTEM  38911 BASIC BYTES FREE'); zeile(5, 'READY.'); }
 export function boot(t) {
-  g.cls(6); g.text('**** RÜTTELPOKAL ****', 160, 42, 14, { m: 'm' }); g.text('9 DISZIPLINEN  1-8 SPIELER', 160, 60, 14, { m: 'm' });
-  g.text('BEREIT.', 8, 84, 14); g.text('LADE "POKAL",8,1', 8, 96, 14);
-  if (t % 1 < .5) g.rect(8, 108, 8, 8, 14);
+  kopf(); const n = klemm(Math.floor((t - 1.2) / .11), 0, BEFEHL.length);
+  zeile(6, BEFEHL.slice(0, n)); if (n > 0 && n < BEFEHL.length) g.rect(n * 8, 56, 8, 8, 14); else cursor(n, 6, t);
 }
-export function laden(t) { // Farbstreifen wandern ruhig, kein Flackern
-  for (let y = 0; y < H; y++) { const i = Math.floor(y / 9 - t * 7); g.hl(0, W, y, [6, 14, 3, 13, 7, 10, 2, 4, 11][((i * 5) % 9 + 9) % 9]); }
-  g.rect(40, 56, 240, 128, 6); g.text('SUCHE POKAL', 56, 72, 14); if (t > .35) g.text('LADE', 56, 88, 14); if (t > .9) { g.text('BEREIT.', 56, 104, 14); g.text('START', 56, 116, 14); }
+export function laden(t) {
+  kopf(); zeile(6, BEFEHL); zeile(8, 'SEARCHING FOR POKAL'); if (t > .5) zeile(9, 'LOADING');
+  if (t > 1.6) { zeile(10, 'READY.'); zeile(11, 'RUN'.slice(0, Math.floor((t - 1.7) / .1))); }
 }
 // Der Pokal: ein Joystick steckt im Kelch. neig -1..1
 export function pokal(x, y, s, neig, muetze) {
