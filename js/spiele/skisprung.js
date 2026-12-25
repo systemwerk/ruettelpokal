@@ -24,7 +24,7 @@ const START = -78;
 
 class Sprung extends Grund {
   constructor(k) {
-    super(k); this.versuch = 1; this.beste = null; this.neu(); k.tasten('ABSPRUNG', 'ABSPRUNG');
+    super(k); this.versuch = 1; this.beste = null; this.neu();
   }
   neu() {
     const r = rng(this.k.seed + this.versuch * 101); this.r = r;
@@ -74,7 +74,7 @@ class Sprung extends Grund {
     } else if (this.phase === 'wertung') {
       if (this.pt > 2.4 && tipp || this.pt > 7) {
         if (this.versuch < 2) { this.versuch++; this.neu(); }
-        else this.ende(this.beste.punkte, komma(this.beste.weite) + ' M');
+        else { this.ende(this.beste.punkte, komma(this.beste.weite) + ' M'); this.ergebnis.weite = this.beste.weite; }
       }
     }
   }
@@ -93,7 +93,8 @@ class Sprung extends Grund {
     if (this.sturz) n -= 9; else n -= this.tele < .25 ? 2.5 : this.tele < .4 ? 1 : this.tele > 1.3 ? 1.5 : 0;
     this.noten = [0, 1, 2].map(() => klemm(Math.round((n + this.r.zw(-.6, .5)) * 2) / 2, 3, 20));
     const p = Math.max(0, 60 + 1.8 * (this.weite - K) + this.noten.reduce((a, b) => a + b, 0));
-    this.punkte = Math.round(p * 10) / 10; const v = { punkte: this.punkte, weite: this.weite };
+    this.punkte = Math.round(Math.max(p, this.weite * .2) * 10) / 10; // auch ein Sturz bringt etwas, je weiter desto mehr
+    const v = { punkte: this.punkte, weite: this.weite };
     if (!this.beste || v.punkte > this.beste.punkte) this.beste = v;
     this.noten.forEach((_, i) => FX.karte(i)); this.zu('wertung'); this.k.tasten('WEITER', 'WEITER');
   }

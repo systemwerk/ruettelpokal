@@ -4,6 +4,7 @@ import { flagge, malFlagge } from './flagge.js';
 import { klemm, weich, rng } from './zufall.js';
 import { berge, tanne, publikum, flocken } from './spiele/teile.js';
 import { SPIELE, GRUPPEN } from './spiele/alle.js';
+import { beta } from './stand.js';
 const { W, H } = g;
 const REGEN = [6, 14, 3, 13, 7, 10, 8, 2, 9]; // Farbfolge der Rasterbalken
 const balken = t => y => REGEN[((Math.floor(y / 3 - t * 9) % 18) + 18) % 18 >> 1];
@@ -76,7 +77,7 @@ export function programmBild(t, kopf = 'WELCHE SPIELE?') {
   g.rect(0, 0, 106, H, 14); berge(150, 70, 100, 31, 15, 1, 14, 50); g.rect(0, 150, 320, 90, 1); for (let i = 0; i < 4; i++) tanne(12 + i * 26, 178 + i % 2 * 22, 60);
   g.rect(106, 24, 108, 216, 3); g.ell(190, 70, 13, 12, 7); g.rect(106, 150, 108, 90, 2); g.rect(106, 150, 108, 2, 1); g.rect(106, 194, 108, 2, 1); const p = g.lauf(t * 1.6, 1); g.figur(160, 178, 64, p, { hemd: 7, bein: 6, umriss: 0, schuh: 1 });
   g.rect(214, 24, 106, 216, 0); for (let y = 24; y < 130; y++) g.hl(214, W, y, y < 60 ? 0 : y < 90 ? (y & 1 ? 6 : 0) : y < 112 ? (y & 1 ? 4 : 6) : 4); g.rect(214, 130, 106, 110, 0); g.poly([262, 130, 272, 130, 340, 240, 200, 240], 11); for (let i = 0; i < 5; i++) { const u = ((i / 5 + t * .8) % 1) ** 2; g.mrect(266 - u * 3, 130 + u * 110, 2 + u * 6, 2 + u * 14, 7); } g.rect(204, 24, 10, 216, 0); g.rect(104, 24, 4, 216, 0); g.mrect(246, 196, 44, 16, 2); g.mrect(252, 184, 32, 13, 0); g.mrect(248, 200, 8, 5, 10); g.mrect(280, 200, 8, 5, 10); g.mrect(248, 211, 8, 6, 0); g.mrect(280, 211, 8, 6, 0);
-  g.rect(0, 0, W, 24, 0); g.gross(kopf, 160, 4, 7, { m: 'm' }); ['WINTER', 'SOMMER', 'RENNEN'].forEach((n, i) => g.hoch(n, [52, 158, 268][i], 32, 1, { m: 'm', bg: 0 }));
+  g.rect(0, 0, W, 24, 0); g.gross(kopf, 160, 4, 7, { m: 'm' }); GRUPPEN.forEach((n, i) => { const x = [52, 158, 268][i]; g.hoch(n, x, 32, 1, { m: 'm', bg: 0 }); if (beta(n)) g.text('BETA', x, 53, 0, { m: 'm', bg: 7 }); });
 }
 // e: {name, sp, wert, text, medaille, neu (Rekord), alt, gegner:{name,wert}, platz, von}
 export function ergebnis(e, t) {

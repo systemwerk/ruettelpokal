@@ -1,0 +1,97 @@
+@font-face { font-family: Hoch; src: url(fonts/ruettel-hoch.woff2) format('woff2'); font-display: block; }
+/* Oben die Bildroehre mit farbigem Rand, unten das Gehaeuse mit seinen Tasten. */
+:root {
+  --rand: #706deb;
+  --gehaeuse: #b9ad96; --gehaeuse-kante: #d3c9b5; --gehaeuse-tief: #7d725f;
+  --taste: #3b322c; --taste-kante: #5d5048; --taste-tief: #1b1613; --schrift: #f4ecdd;
+  --feuer: #a32d26; --feuer-kante: #d0584d; --feuer-tief: #5c1511;
+  --tinte: #2a231e;
+  --oben: env(safe-area-inset-top, 0px); --unten: env(safe-area-inset-bottom, 0px);
+  --links: env(safe-area-inset-left, 0px); --rechts: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--gehaeuse); }
+body { position: fixed; inset: 0; font: 16px/22px Hoch, ui-monospace, monospace; color: var(--tinte); -webkit-font-smoothing: none; font-synthesis: none; -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+body, button, input { text-transform: uppercase; } /* macht aus ß auch SS */
+button, input { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; padding: 0; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#geraet { height: var(--sicht, 100dvh); display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; }
+#roehre { background: var(--rand); padding: calc(var(--oben) + 8px) 8px 8px; display: flex; justify-content: center; }
+#bild { display: block; width: min(100%, calc((var(--sicht, 100dvh) * .54) * 4 / 3)); aspect-ratio: 4 / 3; image-rendering: pixelated; background: #000; }
+.tippt #bild { width: min(100%, calc((var(--sicht, 100dvh) * .42) * 4 / 3)); }
+#leiste { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 calc(var(--rechts) + 12px) 0 calc(var(--links) + 12px); border-top: 4px solid var(--gehaeuse-kante); }
+#leiste button { height: 44px; min-width: 44px; padding: 0 4px; display: flex; align-items: center; gap: 8px; margin-top: -4px; }
+#stopp[hidden] { display: none; } #ton { margin-left: auto; }
+#ton i { width: 12px; height: 6px; background: #4a1512; box-shadow: 0 0 0 2px var(--taste-tief); }
+#ton[aria-pressed=true] i { background: #ff5a48; }
+#deck { min-height: 0; padding: 0 calc(var(--rechts) + 12px) calc(var(--unten) + 14px) calc(var(--links) + 12px); display: flex; flex-direction: column; gap: 10px; }
+
+/* Tasten: harte Kanten, beim Druecken sinken sie ein */
+.taste { position: relative; min-height: 52px; padding: 8px 12px 10px; background: var(--taste); color: var(--schrift); text-align: left; cursor: pointer; touch-action: manipulation;
+  box-shadow: inset 0 3px var(--taste-kante), inset 0 -5px var(--taste-tief), 0 3px var(--gehaeuse-tief); display: flex; flex-direction: column; justify-content: center; }
+.taste small { font-size: 16px; line-height: 20px; color: #cfc5b6; }
+.taste.haupt { background: var(--feuer); color: #fff; box-shadow: inset 0 3px var(--feuer-kante), inset 0 -5px var(--feuer-tief), 0 3px var(--gehaeuse-tief); }
+.taste.haupt small { color: #fbe3df; }
+.taste.gross { font-size: 32px; line-height: 36px; text-align: center; align-items: center; }
+.taste:active, .taste.unten { transform: translateY(3px); box-shadow: inset 0 3px var(--taste-tief), inset 0 -2px var(--taste-tief); }
+.taste.haupt:active, .taste.haupt.unten { box-shadow: inset 0 3px var(--feuer-tief), inset 0 -2px var(--feuer-tief); }
+:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+.tasten { display: flex; flex-direction: column; gap: 10px; flex: 0 1 auto; min-height: 0; }
+.tasten .taste { flex: 1 1 auto; max-height: 84px; }
+.reihe { display: flex; gap: 10px; flex: 1 1 auto; max-height: 72px; }
+.reihe .taste { flex: 1 1 0; min-width: 0; text-align: center; align-items: center; max-height: none; }
+.unten-an { margin-top: auto; }
+
+/* Noch in Erprobung */
+.taste .beta { position: absolute; top: 5px; right: 6px; font-weight: 400; line-height: 16px; padding: 0 3px; background: #edf171; color: #1b1613; }
+.neun .taste .beta { top: 3px; right: 3px; line-height: 14px; }
+
+/* Neun Disziplinen, die Spalten stehen genau unter dem Bild */
+.neun { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 92px)); gap: 8px; flex: 0 1 292px; min-height: 0; }
+.neun .taste { min-height: 0; padding: 4px 2px 8px; align-items: center; text-align: center; gap: 2px; line-height: 18px; }
+.neun svg { width: 32px; height: 32px; flex: none; }
+
+.anleitung { list-style: none; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 0; }
+.anleitung li { padding-left: 18px; position: relative; } .anleitung li::before { content: ''; position: absolute; left: 0; top: 6px; width: 8px; height: 10px; background: var(--feuer); }
+.satz { line-height: 22px; }
+
+.eingabe { display: flex; gap: 10px; } .eingabe .taste { flex: none; }
+.eingabe input { flex: 1 1 0; min-width: 0; height: 56px; padding: 0 12px; font-size: 32px; line-height: 44px; background: #40318d; color: #fff; text-transform: uppercase; box-shadow: inset 0 0 0 4px var(--taste-tief); -webkit-user-select: text; user-select: text; caret-color: #fff; }
+.eingabe input::placeholder { color: #a5a2ff; opacity: 1; } .eingabe input:focus { outline: 4px solid #fff; outline-offset: -4px; }
+.meldung { min-height: 22px; }
+.namen { display: flex; flex-wrap: wrap; gap: 8px; overflow-y: auto; min-height: 0; padding-bottom: 4px; }
+.namen .taste { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 4px 10px 8px; }
+
+/* Im Spiel: zwei Daumen, sonst nichts */
+.spiel { touch-action: none; }
+.spiel #deck { flex-direction: row; gap: 10px; }
+.daumen { flex: 1 1 0; font-size: 16px; text-align: center; align-items: center; justify-content: center; gap: 10px; min-height: 0; pointer-events: none; }
+.daumen svg { width: 64px; height: 64px; }
+.daumen svg path, .neun svg path { fill: currentColor; }
+
+/* Querformat: Daumen links und rechts vom Bild */
+@media (orientation: landscape) and (min-width: 480px) {
+  #geraet { grid-template: auto minmax(0, 1fr) / auto minmax(200px, 1fr); }
+  #roehre { grid-row: 1 / 3; padding: calc(var(--oben) + 8px) 8px 8px calc(var(--links) + 8px); align-items: center; }
+  #bild, .tippt #bild { width: min(62vw, calc((var(--sicht, 100dvh) - 16px - var(--oben)) * 4 / 3), 1100px); }
+  #leiste { border-top: 0; padding-left: 12px; } #leiste button { margin-top: 0; }
+  #deck { padding-left: 12px; }
+  .spiel { grid-template: 44px minmax(0, 1fr) / minmax(84px, 1fr) auto minmax(84px, 1fr) !important; }
+  .spiel #roehre { grid-area: 1 / 2 / 3 / 3; padding: calc(var(--oben) + 8px) 8px 8px; }
+  .spiel #bild { width: min(calc(100vw - 220px - var(--links) - var(--rechts)), calc((var(--sicht, 100dvh) - 16px - var(--oben)) * 4 / 3), 1100px); }
+  .spiel #leiste, .spiel #deck { display: contents; }
+  .spiel #stopp { grid-area: 1 / 1; margin-left: calc(var(--links) + 10px); } .spiel #ton { grid-area: 1 / 3; margin: 0 calc(var(--rechts) + 10px) 0 auto; }
+  .spiel .daumen { margin: 0 10px calc(var(--unten) + 14px); } .spiel .daumen.l { grid-area: 2 / 1; margin-left: calc(var(--links) + 10px); } .spiel .daumen.r { grid-area: 2 / 3; margin-right: calc(var(--rechts) + 10px); }
+}
+@media (orientation: landscape) and (min-height: 700px) { #deck { justify-content: center; max-width: 560px; } .menue .unten-an { margin-top: 0; } .spiel .daumen { align-self: end; height: 240px; } }
+@media (orientation: portrait) and (min-width: 700px) { .menue #deck { width: min(100%, 720px); margin: 0 auto; } }
+/* Kleine Handys: Bild etwas kleiner, Tasten enger */
+@media (max-height: 620px) and (orientation: portrait) {
+  .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .43) * 4 / 3)); } .tippt #bild { width: min(100%, calc((var(--sicht, 100dvh) * .34) * 4 / 3)); }
+  #deck, .tasten { gap: 8px; } .taste { min-height: 46px; padding: 4px 12px 8px; } .anleitung { gap: 5px; line-height: 20px; }
+}
+@media (max-height: 500px) and (orientation: portrait) { .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .37) * 4 / 3)); } .taste { min-height: 44px; } }
+@media (max-height: 620px) { .neun { gap: 6px; } .neun .taste { padding: 2px 2px 6px; gap: 0; line-height: 16px; } .neun svg { width: 28px; height: 28px; } }
+@media (max-width: 339px) { #leiste span { font-size: 16px; } .taste { padding-inline: 8px; } }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RÜTTELPOKAL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Neun Disziplinen aus Winter, Sommer und Rennen. Zwei Daumen, bis zu acht Leute an einem Handy.">
+<meta name="theme-color" content="#706deb">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="RÜTTELPOKAL">
+<meta property="og:description" content="Skisprung, Bob, 100 Meter, Kajak, Nachtrennen … Zwei Daumen, bis zu acht Leute an einem Handy.">
+<meta property="og:url" content="https://systemwerk.github.io/ruettelpokal/">
+<meta property="og:image" content="https://systemwerk.github.io/ruettelpokal/bilder/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Schriftzug Rüttelpokal, daneben ein goldener Pokal, in dem ein Joystick steckt">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/zeichen-192.png" type="image/png">
+<link rel="apple-touch-icon" href="bilder/zeichen-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rüttelpokal">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="fonts/ruettel-hoch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main id="geraet" class="menue">
+  <div id="roehre"><canvas id="bild" width="320" height="240" role="img" aria-label="Bildschirm"></canvas></div>
+  <div id="leiste">
+    <button id="stopp" type="button">Run/Stop</button>
+    <button id="ton" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Ton an</span></button>
+  </div>
+  <div id="deck"><noscript>Das Spiel braucht JavaScript.</noscript></div>
+  <p id="ansage" class="nur-vorlesen" aria-live="polite"></p>
+</main>
+</body>
+</html>

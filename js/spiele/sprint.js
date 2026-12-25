@@ -15,7 +15,7 @@ class Lauf extends Grund {
     this.t += dt; this.pt += dt; const tipp = e.lp || e.rp;
     if (this.phase === 'warten') { if (tipp && this.pt > .3) this.zu('plaetze'); }
     else if (this.phase === 'plaetze' || this.phase === 'fertig') {
-      if (tipp && this.pt > .25) { // Fruehstart
+      if (tipp && this.pt > .25 && this.fehl < 3) { // Fruehstart; nach dem dritten geht es trotzdem los, sonst haengen Kinder fest
         FX.falsch(); summ(80); this.fehl++; if (this.fehl > 1) this.straf += .5; this.zu('fehlstart'); return;
       }
       if (this.phase === 'plaetze' && this.pt > 1.2) { this.zu('fertig'); FX.piep(0); }
