@@ -68,7 +68,7 @@ class Turm extends Grund {
   }
 }
 export default {
-  id: 'turmsprung', name: 'TURMSPRINGEN', kurz: 'TURMSPRUNG', gruppe: 1, rand: 14, besser: 1, wert: v => komma(v) + ' P', medaillen: [235, 165, 90],
+  id: 'turmsprung', name: 'TURMSPRINGEN', kurz: 'TURMSPRUNG', gruppe: 1, rand: 14, besser: 1, wert: v => komma(v) + ' P', medaillen: [295, 230, 140],
   tasten: ['SALTO', 'SCHRAUBE'],
   hilfe: ['Links halten: Salto. Rechts halten: Schraube.', 'Rechtzeitig loslassen und senkrecht eintauchen, Kopf oder Füße zuerst.', 'Mehr Drehungen geben mehr Punkte. Drei Sprünge zählen zusammen.'],
   neu: k => new Turm(k)
