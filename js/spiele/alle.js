@@ -1,0 +1,10 @@
+import skisprung from './skisprung.js';
+import biathlon from './biathlon.js';
+import bob from './bob.js';
+import sprint from './sprint.js';
+import turmsprung from './turmsprung.js';
+import kajak from './kajak.js';
+import { kueste, pass, nacht } from './rennen.js';
+export const SPIELE = [skisprung, biathlon, bob, sprint, turmsprung, kajak, kueste, pass, nacht];
+export const GRUPPEN = ['WINTER', 'SOMMER', 'RENNEN'];
+export const spielMit = id => SPIELE.find(s => s.id === id);
