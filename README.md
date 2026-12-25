@@ -1,6 +1,6 @@
 # Rüttelpokal
 
-Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Disziplinen aus Winter, Sommer und Rennen, gespielt mit zwei Daumen. Bis zu acht Leute spielen reihum an einem Handy um den Pokal, oder man schickt jemandem sein Ergebnis als Link.
+Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Disziplinen aus Winter, Sommer und Rennen, gespielt mit zwei Daumen. Bis zu acht Leute spielen reihum an einem Handy um den Pokal, oder man schickt jemandem sein Ergebnis als Link. Dazu gibt es ein Duell für zwei an einem Handy.
 
 **Spielen:** https://systemwerk.github.io/ruettelpokal/
 
@@ -18,6 +18,7 @@ Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Diszipl
 - **Computer:** Pfeiltasten links und rechts, wahlweise A und D. Esc hält an oder geht zurück.
 - **Neuer Pokal:** Namen eintragen, Disziplinen wählen, Handy weitergeben. Ein angefangener Pokal lässt sich später fortsetzen.
 - **Eine Disziplin:** einzeln üben und das Ergebnis als Herausforderung verschicken.
+- **Duell zu zweit:** Handy hochkant zwischen zwei Leute legen, jeder schiebt seinen Schläger an seinem Ende.
 
 Namen, Rekorde und ein angefangener Pokal werden im Browser des Geräts gespeichert. Nach dem ersten Besuch startet das Spiel auch ohne Netz und lässt sich auf den Startbildschirm legen.
 
@@ -56,6 +57,9 @@ klickt sich in mehreren Bildschirmgrößen durch die Oberfläche. Dafür müssen
 | `js/gfx.js`, `js/font.js` | Bildpuffer mit 320 x 240 Punkten, 16 Farben und Pixelschrift |
 | `js/bilder.js` | Titel, Tabellen, Siegerehrung, Vorschaubild |
 | `js/ton.js` | Musik und Geräusche |
+| `js/stand.js` | Freigaben: was fertig, Beta oder noch zu ist |
+| `js/pong.js` | das Duell zu zweit |
+| `js/bestenliste.js`, `server/` | gemeinsame Bestenliste (noch nicht eingeschaltet) |
 | `js/spiele/` | die Disziplinen, eingetragen in `alle.js` |
 | `test/` | Tests |
 | `tools/` | Hilfsskripte |

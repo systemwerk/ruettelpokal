@@ -110,6 +110,12 @@ export function ehrung(zeilen, t, solo) {
   g.rect(0, 0, W, 24, 0); g.gross(solo ? 'GESCHAFFT!' : 'SIEGEREHRUNG', 160, 4, 7, { m: 'm', reihe: y => [14, 3, 1, 7][(y >> 1) + (t * 6 | 0) & 3] });
   g.rect(0, 216, W, 24, 0); const n = d.map((z, i) => [z, pl[i][0]]); for (const [z, x] of n) { g.text(z.name, solo ? 160 : x, 219, 7, { m: 'm' }); g.text(z.punkte + (z.punkte === 1 ? ' PUNKT' : ' PUNKTE'), solo ? 160 : x, 230, 1, { m: 'm' }); }
 }
+export function duell(namen, erg, t) { // erg: null vor dem Spiel, sonst {sieger, stand}
+  grund(t); g.rect(0, 0, W, 24, 0); g.gross('DAUMENDUELL', 160, 4, 7, { m: 'm' });
+  namen.forEach((n, i) => { const x = 14 + i * 152, s = erg?.sieger === i; kasten(x, 40, 140, 150, s ? 7 : 14); malFlagge(n, x + 28, 54, 7, !erg || s ? t + i : -1); g.gross(n, x + 70, 120, s || !erg ? 1 : 15, { m: 'm', sx: n.length > 8 ? 1 : 2 }); if (erg) g.text(erg.stand[i], x + 70, 146, s ? 7 : 15, { m: 'm', sx: 4, sy: 4 }); });
+  if (!erg) { g.rect(140, 96, 40, 28, 2); g.rahmen(140, 96, 40, 28, 7); g.gross('VS', 160, 102, 7, { m: 'm' }); }
+  g.hoch(erg ? namen[erg.sieger] + ' GEWINNT!' : 'WER ZUERST SIEBEN HAT', 160, 206, 1, { m: 'm', bg: 0 });
+}
 export function rekorde(r, t) {
   g.cls(6); g.rect(0, 0, W, 24, 0); g.gross('REKORDE', 160, 4, 7, { m: 'm' });
   SPIELE.forEach((s, i) => { const y = 28 + i * 21 + (i / 3 | 0) * 6, e = (r[s.id] || [])[0]; g.rect(4, y - 1, 312, 19, i & 1 ? 6 : 0); g.hoch(s.kurz, 10, y, [3, 7, 10][s.gruppe]); if (e) { malFlagge(e.n, 214, y + 4, 1); g.hoch(s.wert(e.w), 204, y, 1, { m: 'r' }); g.hoch(e.n, 232, y, 15); } else g.hoch('NOCH FREI', 204, y, 14, { m: 'r' }); });
@@ -128,4 +134,4 @@ export function vorschau() {
   pokal(246, 96, 1.12, .5, false);
 }
 // Quadratisches Zeichen 128x128 ab (96,56)
-export function zeichen() { g.himmel(0, 240, [6, 6, 14, 14, 3]); g.rect(0, 160, W, 80, 2); g.rect(0, 160, W, 2, 1); pokal(160, 130, 1.0, .55, false); }
+export function zeichen() { g.himmel(0, 240, [6, 6, 14, 14, 3]); g.rect(0, 160, W, 80, 2); g.rect(0, 160, W, 2, 1); pokal(160, 127, 1.0, .55, false); }
