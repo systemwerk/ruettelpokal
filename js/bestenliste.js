@@ -16,7 +16,7 @@ export const HINWEIS = 'ÖFFENTLICH SICHTBAR. SPITZNAME REICHT.';
 // server/bestenliste.sql (rp_regeln); test/bestenliste.mjs prueft den Gleichstand.
 // Bemessen an den Probelaeufen aus test/bots.mjs, mit reichlich Luft.
 export const GRENZEN = {
-  skisprung: [0, 250], biathlon: [40, 600], bob: [45, 600], sprint: [8.5, 60], turmsprung: [0, 500],
+  skisprung: [0, 250], biathlon: [40, 600], bob: [45, 600], sprint: [8.5, 60], turmsprung: [0, 600],
   kajak: [40, 600], kueste: [45, 600], pass: [48, 600], nacht: [45, 600]
 };
 const NAME = /^[A-Z0-9ÄÖÜß][A-Z0-9ÄÖÜß .-]{0,9}$/u;

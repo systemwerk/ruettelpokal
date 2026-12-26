@@ -16,7 +16,7 @@ Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Diszipl
 
 - **Handy:** linke und rechte Bildschirmhälfte antippen oder halten. Was die beiden Seiten tun, steht vor jeder Disziplin und während des Spiels auf den Tasten.
 - **Computer:** Pfeiltasten links und rechts, wahlweise A und D. Esc hält an oder geht zurück.
-- **Neuer Pokal:** Namen eintragen, Disziplinen wählen, Handy weitergeben. Ein angefangener Pokal lässt sich später fortsetzen.
+- **Neuer Pokal:** Spielerzahl antippen (1 bis 8), Namen eintragen, Disziplinen wählen, Handy weitergeben. Ein angefangener Pokal lässt sich später fortsetzen.
 - **Eine Disziplin:** einzeln üben und das Ergebnis als Herausforderung verschicken.
 - **Duell zu zweit:** Handy hochkant zwischen zwei Leute legen, jeder schiebt seinen Schläger an seinem Ende.
 

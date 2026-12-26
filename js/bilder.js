@@ -69,6 +69,10 @@ export function info(sp, t, spieler) {
 export function reihum(name, t, sp) {
   grund(t); g.gross('JETZT DRAN:', 160, 22, 15, { m: 'm', bg: 0 }); malFlagge(name, 88, 54, 12, t); g.gross(name, 160, 164, 7, { m: 'm', sx: name.length > 8 ? 3 : 4, sy: 4, sch: 6 }); g.hoch(sp.name, 160, 212, 1, { m: 'm', bg: 0 });
 }
+export function anzahlBild(t) { // acht Laeufer am Start
+  grund(t); g.gross('WIE VIELE SPIELER?', 160, 20, 7, { m: 'm', bg: 0 });
+  for (let i = 0; i < 8; i++) { const x = 46 + (i & 3) * 76, y = 92 + (i >> 2) * 82; g.figur(x, y, 54, g.lauf(t * 1.4 + i * .13, 1), { hemd: [2, 7, 5, 3, 10, 13, 14, 1][i], bein: [1, 2, 7, 4, 6, 9, 1, 2][i], umriss: 0, schuh: 1 }); g.hoch(String(i + 1), x, y + 31, 1, { m: 'm', bg: 0 }); }
+}
 export function spielerBild(liste, tippt, t) {
   grund(t); const l = [...liste]; const n = l.length + (tippt ? 1 : 0);
   if (!n) { g.gross('WER SPIELT MIT?', 160, 40, 7, { m: 'm', bg: 0 }); g.hoch('NAME EINTIPPEN, DARAUS ENTSTEHEN', 160, 150, 1, { m: 'm', bg: 0 }); g.hoch('DEINE FLAGGE UND DEINE HYMNE.', 160, 170, 1, { m: 'm', bg: 0 }); malFlagge('RÜTTEL ' + (t / .9 | 0), 124, 76, 6, t); return; }

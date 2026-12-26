@@ -142,17 +142,19 @@ async function anleitung(sp, name, seed, o = {}) {
 }
 
 // ---------- Namen ----------
-async function namen({ einer, zwei } = {}) {
-  const max = zwei ? 2 : 8, ort = zwei ? 'duell' : 'spieler';
+const ERSATZ = /^SPIELER \d$/; // so heisst, wer keinen Namen eintippt
+async function namen({ einer, zwei, anzahl = 8 } = {}) {
+  const max = zwei ? 2 : anzahl, ort = zwei ? 'duell' : 'spieler';
   let liste = einer ? [] : lade(ort, []).map(saubererName).filter(Boolean).slice(0, max), tippt = '';
   zeige(t => b.spielerBild(liste, tippt, t), 6, einer ? 'Wie heißt du?' : zwei ? 'Wer spielt gegeneinander?' : 'Wer spielt mit?'); warteMusik();
   const w = await frage(f => {
     const ein = document.createElement('input'); Object.assign(ein, { type: 'text', maxLength: 10, placeholder: 'Name', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, enterKeyHint: 'done' }); ein.setAttribute('aria-label', 'Name'); ein.setAttribute('autocorrect', 'off');
     const melde = satz('', 'satz meldung'); melde.setAttribute('role', 'status'); const chips = block('namen');
-    const los = taste({ id: 'los', t: 'Weiter', haupt: true, gross: true }, () => { if (ein.value.trim() && !dazu()) return; if (liste.length >= (zwei ? 2 : 1)) f(liste); else { melde.textContent = liste.length ? 'Es fehlt noch ein Name.' : 'Erst einen Namen eintippen.'; ein.focus(); } }); los.classList.add('unten-an');
+    const los = taste({ id: 'los', t: 'Weiter', haupt: true, gross: true }, () => { if (ein.value.trim() && !dazu()) return; if (!einer && !zwei) for (let i = 1; liste.length < max; i++) { const n = 'SPIELER ' + i; if (i > liste.length && !liste.includes(n)) liste.push(n); } if (liste.length >= (zwei ? 2 : 1)) f(liste); else { melde.textContent = liste.length ? 'Es fehlt noch ein Name.' : 'Erst einen Namen eintippen.'; ein.focus(); } }); los.classList.add('unten-an');
     const bau = () => {
       chips.replaceChildren(...liste.map((n, i) => { const k = taste({ t: n + ' ×' }, () => { liste.splice(i, 1); bau(); }); k.setAttribute('aria-label', n + ' entfernen'); return k; }));
-      melde.textContent = einer ? 'Daraus entstehen deine Flagge und deine Hymne.' : zwei ? liste.length === 2 ? 'Antippen entfernt einen Namen.' : 'Zwei Namen, dann geht es los.' : liste.length ? liste.length === 8 ? 'Voll besetzt: acht spielen mit.' : 'Antippen entfernt einen Namen.' : 'Jeder tippt seinen Namen, bis zu acht.';
+      melde.textContent = einer ? 'Daraus entstehen deine Flagge und deine Hymne.' : zwei ? liste.length === 2 ? 'Antippen entfernt einen Namen.' : 'Zwei Namen, dann geht es los.' : liste.length >= max ? 'Alle dabei. Antippen entfernt einen Namen.' : `Spieler ${liste.length + 1} von ${max}: Wie heißt du?`;
+      if (!einer && !zwei) ein.placeholder = 'Spieler ' + Math.min(max, liste.length + 1);
       if (!einer) ein.disabled = liste.length >= max;
     };
     const dazu = () => {
@@ -167,7 +169,13 @@ async function namen({ einer, zwei } = {}) {
     bau(); return [block('eingabe', ein, !einer && taste({ t: 'Dazu' }, dazu)), melde, !einer && chips, los];
   }, { zurueck: null });
   document.activeElement?.blur?.(); if (!w) return null;
-  if (einer) { sichere('name', w[0]); return w[0]; } sichere(ort, w); return w;
+  if (einer) { sichere('name', w[0]); return w[0]; } sichere(ort, w.filter(n => !ERSATZ.test(n))); return w;
+}
+async function anzahl() { // wie viele spielen mit? 1 bis 8, die letzte Wahl ist hervorgehoben
+  const alt = lade('anzahl', 0); zeige(t => b.anzahlBild(t), 6, 'Wie viele spielen mit?'); warteMusik();
+  const zahl = f => n => { const k = taste({ id: n, t: String(n), haupt: n === alt, klasse: 'zahl' }, f); k.setAttribute('aria-label', n + ' Spieler'); return k; };
+  const n = await frage(f => [satz('Wie viele spielen mit? Danach geht das Handy reihum.'), block('tasten', reihe(...[1, 2, 3, 4].map(zahl(f))), reihe(...[5, 6, 7, 8].map(zahl(f))))], { zurueck: 0 });
+  if (n) sichere('anzahl', n); return n;
 }
 const meinName = async () => saubererName(lade('name', '')) || await namen({ einer: true });
 
@@ -281,7 +289,7 @@ async function pokal(st) {
 const neuerPokal = (spieler, liste) => ({ spieler, liste, seeds: liste.map(id => wuerfle(spielMit(id))), i: 0, erg: [] });
 const pokalGueltig = st => st && Array.isArray(st.spieler) && st.spieler.length && Array.isArray(st.liste) && st.liste.every(spielMit) && st.i < st.liste.length && Array.isArray(st.erg);
 async function neuerAblauf() {
-  const spieler = await namen(); if (!spieler) return;
+  let spieler = null; while (!spieler) { const n = await anzahl(); if (!n) return; spieler = await namen({ anzahl: n }); }
   zeige(t => b.programmBild(t), 0, 'Welche Spiele?'); warteMusik();
   const w = await frage(f => [reihe(...GRUPPEN.map((n, i) => taste({ id: i, t: n, u: beta(n) ? 'Beta' : '3 Spiele', haupt: !beta(n) && GRUPPEN.some(beta) }, f))), block('tasten', taste({ id: 3, t: 'Querbeet', u: 'Aus jeder Gruppe eins, ausgelost', probe: GRUPPEN.some(beta) }, f), taste({ id: 4, t: 'Alle neun', u: 'Der große Pokal', haupt: !GRUPPEN.some(beta), probe: GRUPPEN.some(beta) }, f))], { zurueck: null });
   if (w === null) return;

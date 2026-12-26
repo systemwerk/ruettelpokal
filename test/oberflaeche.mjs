@@ -20,7 +20,7 @@ const teil = process.env.TEIL || 'alles';
 if (teil === 'alles') for (const g of Object.keys(geraete)) {
   const { s, c, bild, druecke, passt } = await neu(g); await s.waitForTimeout(300); await bild('0-an'); await passt('Einschalten');
   await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Neuer Pokal' }).waitFor(); await s.waitForTimeout(900); await bild('1-titel'); await passt('Titel');
-  await druecke('Neuer Pokal'); const ein = s.locator('input'); for (const n of ['Oma', 'Jürgen', 'Zoé 😀']) { await ein.fill(n); await ein.press('Enter'); } await ein.fill('Oma'); await ein.press('Enter');
+  await druecke('Neuer Pokal'); await s.waitForTimeout(300); await bild('2-anzahl'); await passt('Anzahl'); await druecke('4'); const ein = s.locator('input'); for (const n of ['Oma', 'Jürgen', 'Zoé 😀']) { await ein.fill(n); await ein.press('Enter'); } await ein.fill('Oma'); await ein.press('Enter');
   pruef((await s.locator('.meldung').textContent()).includes('schon dabei'), g + ' doppelter Name abgelehnt'); await ein.fill(''); await ein.blur(); await s.waitForTimeout(200); await bild('2-namen'); await passt('Namen');
   await druecke('Weiter'); await s.waitForTimeout(300); await bild('3-programm'); await passt('Programm'); await druecke('Winter'); await s.waitForTimeout(300); await bild('4-reihum'); await passt('Reihum');
   await druecke('Ich bin'); await s.waitForTimeout(200); await bild('5-anleitung'); await passt('Anleitung'); await druecke('Los'); await s.waitForTimeout(600); await bild('6-spiel'); 
@@ -28,10 +28,10 @@ if (teil === 'alles') for (const g of Object.keys(geraete)) {
   await s.locator('.taste', { hasText: 'Pokal fortsetzen' }).waitFor(); pruef(true, g + ' Pokal bleibt gespeichert'); await passt('Titel mit Fortsetzen'); await bild('8-fort');
   await druecke('Eine Disziplin'); await ein.fill('Leo'); await druecke('Weiter'); await s.locator('.neun').waitFor(); await s.waitForTimeout(200); await bild('9-neun'); await passt('Neun'); await s.keyboard.press('Escape'); await druecke('Rekorde'); await s.waitForTimeout(200); await bild('10-rekorde'); await passt('Rekorde'); await c.close();
 }
-for (const gruppe of teil === 'alles' ? ['Winter'] : teil === 'pokal' ? ['Winter', 'Sommer', 'Rennen'] : []) { // Ganzer Pokal zu zweit, im Zeitraffer und blind getippt
+for (const gruppe of teil === 'alles' ? ['Winter'] : teil === 'pokal' ? (process.env.GRUPPE || 'Winter,Sommer,Rennen').split(',') : []) { // Ganzer Pokal zu zweit, im Zeitraffer und blind getippt
   const c = await br.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'de-DE' });
   await c.addInitScript(() => { let z = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => o(() => { z += 60; f(z); }); performance.now = () => z; });
-  const { s, bild, druecke } = await neu('hoch', '', c); await druecke('Einschalten'); await druecke('Neuer Pokal'); for (const n of ['Oma', 'Leo']) { await s.locator('input').fill(n); await s.locator('input').press('Enter'); } await druecke('Weiter'); await druecke(gruppe);
+  const { s, bild, druecke } = await neu('hoch', '', c); await druecke('Einschalten'); await druecke('Neuer Pokal'); await druecke('2'); for (const n of ['Oma', 'Leo']) { await s.locator('input').fill(n); await s.locator('input').press('Enter'); } await druecke('Weiter'); await druecke(gruppe);
   const cdp = await c.newCDPSession(s), bis = Date.now() + 240000; let i = 0, gesehen = 0, da = false;
   while (Date.now() < bis && !da) {
     if (await s.locator('.daumen').count()) { const x = i++ & 1 ? 300 : 90; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 560, id: 1 }] }); await s.waitForTimeout(30); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await s.waitForTimeout(30); continue; }
@@ -49,6 +49,16 @@ if (teil === 'alles') for (const h of ['#d=bob&p=abc&n=X&s=1', '#d=quatsch&p=1&n
 if (teil === 'alles' || teil === 'link') {
   const { s, c, druecke } = await neu('hoch', '#d=sprint&p=10.02&n=OMA&s=77'); await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Annehmen' }).waitFor(); await s.evaluate(() => { location.hash = '#d=kueste&p=80&n=LEO&s=5'; }); await s.waitForTimeout(600);
   await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Annehmen' }).waitFor(); await s.waitForTimeout(200); const w = await s.locator('#ansage').textContent(); pruef(w.startsWith('LEO'), 'Zweiter Link im selben Tab: ' + w); await c.close();
+}
+if (teil === 'alles' || teil === 'turm') { // Turmspringen: Hoehe und Richtung waehlen, dazu die Spielerzahl mit Ersatznamen
+  for (const g of Object.keys(geraete)) {
+    const { s, c, bild, druecke, passt } = await neu(g); await s.evaluate(() => { localStorage.rp_name = '"LEO"'; }); await druecke('Einschalten'); await druecke('Eine Disziplin'); await druecke('Turmsprung'); await s.waitForTimeout(250); await bild('t0-anleitung'); await passt('Turm-Anleitung');
+    await druecke('Los'); const seite = async l => { await s.waitForTimeout(450); await s.keyboard.press(l ? 'ArrowLeft' : 'ArrowRight', { delay: 60 }); }, pad = async () => (await s.locator('.daumen').allTextContents()).join('/');
+    pruef(await pad() === 'HÖHE/WEITER', g + ' Tasten zur Höhe: ' + await pad()); await seite(1); await seite(1); await s.waitForTimeout(700); await bild('t1-hoehe'); await seite(0); await s.waitForTimeout(300); pruef(await pad() === 'VORWÄRTS/RÜCKWÄRTS', g + ' Tasten zur Richtung: ' + await pad()); await bild('t2-richtung'); await seite(0); await s.waitForTimeout(700); await bild('t3-warten');
+    pruef(await pad() === 'ABSPRUNG/ABSPRUNG', g + ' danach Absprung'); await seite(1); await s.waitForTimeout(150); await s.keyboard.down('ArrowRight'); await s.waitForTimeout(780); await s.keyboard.up('ArrowRight'); await s.keyboard.down('ArrowLeft'); await s.waitForTimeout(700); await bild('t4-luft'); await s.keyboard.up('ArrowLeft'); await s.waitForTimeout(3600); await bild('t5-wertung'); await c.close();
+  }
+  const { s, c, bild, druecke } = await neu('hoch'); await druecke('Einschalten'); await druecke('Neuer Pokal'); await druecke('5'); const ein = s.locator('input'); await ein.fill('Oma'); await ein.press('Enter'); pruef((await s.locator('.meldung').textContent()).startsWith('Spieler 2 von 5'), 'fragt nach Spieler 2 von 5'); await s.waitForTimeout(200); await bild('t6-namen');
+  await druecke('Weiter'); await druecke('Sommer'); const p = await s.evaluate(() => [JSON.parse(localStorage.rp_pokal).spieler, JSON.parse(localStorage.rp_spieler), localStorage.rp_anzahl]); pruef(p[0].join() === 'OMA,SPIELER 2,SPIELER 3,SPIELER 4,SPIELER 5' && p[1].join() === 'OMA' && p[2] === '5', 'fünf Spieler, Ersatznamen nicht gemerkt: ' + JSON.stringify(p)); await c.close();
 }
 if (teil === 'alles' || teil === 'duell') { // Duell zu zweit: zwei Finger setzen auf, danach faellt jeder Ball durch
   const c = await br.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'de-DE' });

@@ -38,7 +38,8 @@ export const BOTS = {
   turmsprung(s, k, r) {
     let nr = 0, plan, kr;
     return t => {
-      if (nr !== s.nr) { nr = s.nr; plan = { los: 2.2 + r() * .3, art: k > .4 && r() < .4, fehl: (r() - .5) * (1 - k) * 50 }; kr = .97 - (1 - k) * r() * .6; }
+      if (nr !== s.nr) { nr = s.nr; plan = { brett: r() * 3 | 0, rueck: r() < .5, los: 2.2 + r() * .3, art: k > .4 && r() < .4, fehl: (r() - .5) * (1 - k) * 50 }; kr = .97 - (1 - k) * r() * .6; }
+      if (s.phase === 'hoehe') { const an = s.pt > .5 && (t * 5 | 0) & 1; return s.brett === plan.brett ? { r: an } : { l: an }; } if (s.phase === 'richtung') return s.pt > .5 ? plan.rueck ? { r: 1 } : { l: 1 } : {};
       if (s.phase === 'warten') return { l: s.pt > .5 && s.balken > kr }; if (s.phase === 'wertung') return { l: s.pt > 3 && (t * 2 | 0) & 1 }; if (s.phase !== 'luft' || s.pt < .1) return {};
       // Rest bis zum Wasser vorausrechnen: strecken, wenn die Restdrehung senkrecht endet
       const rest = (-s.vy + Math.sqrt(s.vy * s.vy + 2 * 4.3 * Math.max(0, 9.9 - s.y))) / 4.3, end = (s.w + rest * .30 * 360 + s.hock * 30 + plan.fehl) / 180;

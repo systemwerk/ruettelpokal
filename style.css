@@ -60,6 +60,7 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 .anleitung li { padding-left: 18px; position: relative; } .anleitung li::before { content: ''; position: absolute; left: 0; top: 6px; width: 8px; height: 10px; background: var(--feuer); }
 .satz { line-height: 22px; }
 
+.zahl { font-size: 32px; line-height: 32px; justify-content: center; }
 .eingabe { display: flex; gap: 10px; } .eingabe .taste { flex: none; }
 .eingabe input { flex: 1 1 0; min-width: 0; height: 56px; padding: 0 12px; font-size: 32px; line-height: 44px; background: #40318d; color: #fff; text-transform: uppercase; box-shadow: inset 0 0 0 4px var(--taste-tief); -webkit-user-select: text; user-select: text; caret-color: #fff; }
 .eingabe input::placeholder { color: #a5a2ff; opacity: 1; } .eingabe input:focus { outline: 4px solid #fff; outline-offset: -4px; }
