@@ -99,3 +99,17 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 @media (max-height: 500px) and (orientation: portrait) { .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .37) * 4 / 3)); } .taste { min-height: 44px; } }
 @media (max-height: 620px) { .neun { gap: 6px; } .neun .taste { padding: 2px 2px 6px; gap: 0; line-height: 16px; } .neun svg { width: 28px; height: 28px; } }
 @media (max-width: 339px) { #leiste span { font-size: 16px; } .taste { padding-inline: 8px; } }
+
+/* Doppelbild: zwei spielen gleichzeitig, Tasten nebeneinander darunter */
+.doppel { touch-action: none; }
+#geraet.doppel { grid-template: auto auto minmax(0, 1fr) / 100%; }
+#geraet.doppel #roehre { grid-row: auto; padding: calc(var(--oben) + 8px) 8px 8px; }
+#geraet.doppel #bild { width: min(100%, calc((var(--sicht, 100dvh) - 230px) * 8 / 3)); aspect-ratio: 8 / 3; }
+#geraet.doppel #leiste { padding: 0 calc(var(--rechts) + 12px) 0 calc(var(--links) + 12px); }
+#geraet.doppel #deck { flex-direction: row; gap: 24px; max-width: none; justify-content: center; }
+.doppel #deck .tasten { width: min(100%, 560px); }
+.platz { flex: 1 1 0; min-width: 0; display: grid; grid-template: auto minmax(0, 150px) / 1fr 1fr; gap: 4px 10px; }
+.platz .wer { grid-column: 1 / 3; text-align: center; font-weight: 400; }
+.doppel .daumen { margin: 0; height: auto; align-self: stretch; padding: 4px; gap: 4px; }
+.doppel .daumen svg { width: 32px; height: 32px; }
+.daumen small { color: #edf171; }

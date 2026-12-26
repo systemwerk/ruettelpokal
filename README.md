@@ -1,6 +1,6 @@
 # Rüttelpokal
 
-Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Disziplinen aus Winter, Sommer und Rennen, gespielt mit zwei Daumen. Bis zu acht Leute spielen reihum an einem Handy um den Pokal, oder man schickt jemandem sein Ergebnis als Link. Dazu gibt es ein Duell für zwei an einem Handy.
+Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Disziplinen aus Winter, Sommer und Rennen, gespielt mit zwei Daumen. Bis zu acht Leute spielen reihum an einem Handy um den Pokal, oder man schickt jemandem sein Ergebnis als Link. Bei den Zimmerspielen geht es um Medaillen, mit Siegerehrung nach jeder Disziplin. Dazu gibt es ein Duell für zwei an einem Handy.
 
 **Spielen:** https://systemwerk.github.io/ruettelpokal/
 
@@ -15,8 +15,9 @@ Ein Handyspiel für den Browser im Stil früher Heimcomputer: neun kurze Diszipl
 ## Bedienung
 
 - **Handy:** linke und rechte Bildschirmhälfte antippen oder halten. Was die beiden Seiten tun, steht vor jeder Disziplin und während des Spiels auf den Tasten.
-- **Computer:** Pfeiltasten links und rechts, wahlweise A und D. Esc hält an oder geht zurück.
+- **Computer:** Pfeiltasten links und rechts, wahlweise A und D. Esc hält an oder geht zurück. In den Menüs wandern die Pfeiltasten von Taste zu Taste, Enter drückt sie.
 - **Neuer Pokal:** Spielerzahl antippen (1 bis 8), Namen eintragen, Disziplinen wählen, Handy weitergeben. Ein angefangener Pokal lässt sich später fortsetzen.
+- **Zimmerspiele:** zwei bis acht Leute, Gold, Silber und Bronze je Disziplin, Siegerehrung mit Fahnen und Hymne, Medaillenspiegel und Schlussfeier. Gleiche Ergebnisse teilen sich die Medaille. Am Computer spielen auf Wunsch immer zwei gleichzeitig im Doppelbild: links A und D, rechts ← und →. Auf einem großen Tablet im Querformat geht das auch mit den Fingern.
 - **Eine Disziplin:** einzeln üben und das Ergebnis als Herausforderung verschicken.
 - **Duell zu zweit:** Handy hochkant zwischen zwei Leute legen, jeder schiebt seinen Schläger an seinem Ende.
 
@@ -59,6 +60,7 @@ klickt sich in mehreren Bildschirmgrößen durch die Oberfläche. Dafür müssen
 | `js/ton.js` | Musik und Geräusche |
 | `js/stand.js` | Freigaben: was fertig, Beta oder noch zu ist |
 | `js/pong.js` | das Duell zu zweit |
+| `js/zimmerspiele.js` | Zimmerspiele: Medaillen rechnen, Einmarsch, Siegerehrung, Medaillenspiegel |
 | `js/bestenliste.js`, `server/` | gemeinsame Bestenliste (noch nicht eingeschaltet) |
 | `js/spiele/` | die Disziplinen, eingetragen in `alle.js` |
 | `test/` | Tests |

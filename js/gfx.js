@@ -13,7 +13,7 @@ const RGBA = new Uint32Array(PAL.map(h => {
   return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0;
 }));
 
-let cv, cx, klein, kx, bild, bild32;
+let cv, cx, klein, kx, bild, bild32, teile = 1;
 export function init(canvas) {
   cv = canvas; cx = cv.getContext('2d', { alpha: false });
   klein = document.createElement('canvas'); klein.width = W; klein.height = H;
@@ -21,21 +21,24 @@ export function init(canvas) {
   bild = kx.createImageData(W, H); bild32 = new Uint32Array(bild.data.buffer);
   groesse();
 }
+// Doppelbild: zwei Bilder nebeneinander, fuer zwei Spieler gleichzeitig
+export function teilen(n) { teile = n; groesse(); }
 export function groesse() {
   if (!cv) return;
   const br = cv.getBoundingClientRect().width || W;
-  const k = Math.max(1, Math.min(6, Math.ceil(br * (window.devicePixelRatio || 1) / W - 0.05)));
-  if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; }
+  const k = Math.max(1, Math.min(6, Math.ceil(br * (window.devicePixelRatio || 1) / (W * teile) - 0.05)));
+  if (cv.width !== W * k * teile || cv.height !== H * k) { cv.width = W * k * teile; cv.height = H * k; }
 }
-export function zeigen() {
+export function zeigen(teil = 0) {
   for (let i = 0; i < buf.length; i++) bild32[i] = RGBA[buf[i]];
   kx.putImageData(bild, 0, 0);
   cx.imageSmoothingEnabled = false;
-  cx.drawImage(klein, 0, 0, cv.width, cv.height);
-  const k = cv.width / W;
+  const k = cv.height / H, x0 = teil * W * k;
+  cx.drawImage(klein, x0, 0, W * k, H * k);
+  if (teil) { cx.fillStyle = '#000'; cx.fillRect(x0 - k, 0, 2 * k, cv.height); }
   if (k >= 3) { // dezente Bildzeilen der Roehre
     cx.fillStyle = 'rgba(0,0,0,.13)';
-    for (let y = 0; y < H; y++) cx.fillRect(0, (y + 1) * k - 1, cv.width, 1);
+    for (let y = 0; y < H; y++) cx.fillRect(x0, (y + 1) * k - 1, W * k, 1);
   }
 }
 
