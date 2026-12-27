@@ -65,8 +65,10 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 .taste .beta { position: absolute; top: 5px; right: 6px; font-weight: 400; line-height: 16px; padding: 0 3px; background: #edf171; color: #1b1613; }
 .neun .taste .beta { top: 3px; right: 3px; line-height: 14px; }
 
-/* Neun Disziplinen, die Spalten stehen genau unter dem Bild */
-.neun { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 92px)); gap: 8px; flex: 0 1 292px; min-height: 0; }
+/* Die Disziplinen, die Spalten stehen genau unter dem Bild; Zeilen und Plaetze setzt main.js */
+.neun { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 6px 8px; flex: 0 1 330px; min-height: 0; }
+.neun .taste.mit { display: flex; } .neun .flach svg { width: 24px; height: 24px; } .neun .taste.flach { padding: 2px 2px 6px; gap: 0; }
+.viel #bild { width: min(100%, calc((var(--sicht, 100dvh) * .42) * 4 / 3)); }
 .neun .taste { min-height: 0; padding: 4px 2px 8px; align-items: center; text-align: center; gap: 2px; line-height: 18px; }
 .neun svg { width: 32px; height: 32px; flex: none; }
 
@@ -93,7 +95,7 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 @media (orientation: landscape) and (min-width: 480px) {
   #geraet { grid-template: auto minmax(0, 1fr) / auto minmax(200px, 1fr); }
   #roehre { grid-row: 1 / 3; padding: calc(var(--oben) + 8px) 8px 8px calc(var(--links) + 8px); align-items: center; }
-  #bild, .tippt #bild { width: min(62vw, calc((var(--sicht, 100dvh) - 16px - var(--oben)) * 4 / 3), 1100px); }
+  #bild, .tippt #bild, .viel #bild { width: min(62vw, calc((var(--sicht, 100dvh) - 16px - var(--oben)) * 4 / 3), 1100px); }
   #leiste { border-top: 0; padding-left: 12px; } #leiste button { margin-top: 0; }
   #deck { padding-left: 12px; }
   .spiel { grid-template: 44px minmax(0, 1fr) / minmax(84px, 1fr) auto minmax(84px, 1fr) !important; }
@@ -107,7 +109,7 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 @media (orientation: portrait) and (min-width: 700px) { .menue #deck { width: min(100%, 720px); margin: 0 auto; } }
 /* Kleine Handys: Bild etwas kleiner, Tasten enger */
 @media (max-height: 620px) and (orientation: portrait) {
-  .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .43) * 4 / 3)); } .tippt #bild { width: min(100%, calc((var(--sicht, 100dvh) * .34) * 4 / 3)); }
+  .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .43) * 4 / 3)); } .tippt #bild, .menue.viel #bild { width: min(100%, calc((var(--sicht, 100dvh) * .34) * 4 / 3)); }
   #deck, .tasten { gap: 8px; } .taste { min-height: 46px; padding: 4px 12px 8px; } .anleitung { gap: 5px; line-height: 20px; }
 }
 @media (max-height: 500px) and (orientation: portrait) { .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .37) * 4 / 3)); } .taste { min-height: 44px; } }
@@ -115,7 +117,7 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 @media (max-height: 420px) { .reihe .taste.mit:not(.klein) small { display: none; } }
 /* Mit „Pokal fortsetzen“ sind es vier Zeilen: auf kleinen Handys fallen dann die Unterzeilen weg */
 @media (max-height: 620px) and (orientation: portrait) { .tasten:has(> .taste + .reihe + .reihe + .reihe) .reihe .taste.mit:not(.klein) small { display: none; } }
-@media (max-height: 620px) { .neun { gap: 6px; } .neun .taste { padding: 2px 2px 6px; gap: 0; line-height: 16px; } .neun svg { width: 28px; height: 28px; } }
+@media (max-height: 620px) { .neun { gap: 4px 6px; } .neun .taste { padding: 2px 2px 6px; gap: 0; line-height: 16px; } .neun svg { width: 28px; height: 28px; } .neun .flach svg { width: 20px; height: 20px; } }
 @media (max-width: 339px) { #leiste span { font-size: 16px; } .taste { padding-inline: 8px; } }
 
 /* Doppelbild: zwei spielen gleichzeitig, Tasten nebeneinander darunter */

@@ -38,7 +38,7 @@ export function pokal(x, y, s, neig, muetze) {
   pol([-20, -16, 20, -16, 17, 4, 9, 18, 4, 21, -4, 21, -9, 18, -17, 4], 0); pol([-18, -14, 18, -14, 15, 3, 8, 16, 3, 19, -3, 19, -8, 16, -15, 3], 7); pol([5, -14, 18, -14, 15, 3, 8, 16, 3, 19], 8); pol([1, -14, 7, -14, 4, 19, 1, 19], 7, 8, .5); pol([-14, -12, -10, -12, -8, 6, -11, 2], 1);
   pol([-20, -17, 20, -17, 19, -12, -19, -12], 0); pol([-18.5, -16, 18.5, -16, 18, -13, -18, -13], 7);
 }
-const LAUFTEXT = '   WILLKOMMEN BEIM RÜTTELPOKAL!   NEU: ZIMMERSPIELE MIT SIEGEREHRUNG UND MEDAILLENSPIEGEL, AM COMPUTER AUCH ZU ZWEIT GLEICHZEITIG!   SKISPRUNG, BIATHLON, BOB … 100 METER, TURMSPRUNG, KAJAK … KÜSTE, PASS UND NACHTRENNEN.   HANDY REIHUM WEITERGEBEN, JEDER NAME BEKOMMT SEINE EIGENE FLAGGE UND SEINE EIGENE HYMNE.   LINKS UND RECHTS AM BILD TIPPEN, DANN WACKELT DER POKAL.   WER KEINEN PLATZ AUF DEM SOFA HAT, SPIELT PER LINK MIT.   ';
+const LAUFTEXT = '   WILLKOMMEN BEIM RÜTTELPOKAL!   NEU: ZIMMERSPIELE MIT SIEGEREHRUNG UND MEDAILLENSPIEGEL, AM COMPUTER AUCH ZU ZWEIT GLEICHZEITIG!   SKISPRUNG, BIATHLON, BOB … 100 METER, TURMSPRUNG, KAJAK, SCHWIMMEN … KÜSTE, PASS UND NACHTRENNEN.   HANDY REIHUM WEITERGEBEN, JEDER NAME BEKOMMT SEINE EIGENE FLAGGE UND SEINE EIGENE HYMNE.   LINKS UND RECHTS AM BILD TIPPEN, DANN WACKELT DER POKAL.   WER KEINEN PLATZ AUF DEM SOFA HAT, SPIELT PER LINK MIT.   ';
 export function titel(t, neig) {
   g.himmel(0, 176, [0, 6, 6, 4, 10, 7]);
   for (let i = 0; i < 26; i++) { const r = rng(i * 91 + 4); g.rect(r() * W, r() * 80, 1, 1, (t + i * .7) % 5 < .3 ? 12 : 1); }
@@ -125,7 +125,7 @@ export function duell(namen, erg, t) { // erg: null vor dem Spiel, sonst {sieger
 }
 export function rekorde(r, t) {
   g.cls(6); g.rect(0, 0, W, 24, 0); g.gross('REKORDE', 160, 4, 7, { m: 'm' });
-  SPIELE.forEach((s, i) => { const y = 28 + i * 21 + (i / 3 | 0) * 6, e = (r[s.id] || [])[0]; g.rect(4, y - 1, 312, 19, i & 1 ? 6 : 0); g.hoch(s.kurz, 10, y, [3, 7, 10][s.gruppe]); if (e) { malFlagge(e.n, 214, y + 4, 1); g.hoch(s.wert(e.w), 204, y, 1, { m: 'r' }); g.hoch(e.n, 232, y, 15); } else g.hoch('NOCH FREI', 204, y, 14, { m: 'r' }); });
+  SPIELE.forEach((s, i) => { const eng = SPIELE.length > 9, y = 28 + i * (eng ? 20 : 21) + s.gruppe * (eng ? 5 : 6), e = (r[s.id] || [])[0]; g.rect(4, y - 1, 312, eng ? 18 : 19, i & 1 ? 6 : 0); g.hoch(s.kurz, 10, y, [3, 7, 10][s.gruppe]); if (e) { malFlagge(e.n, 214, y + 4, 1); g.hoch(s.wert(e.w), 204, y, 1, { m: 'r' }); g.hoch(e.n, 232, y, 15); } else g.hoch('NOCH FREI', 204, y, 14, { m: 'r' }); });
 }
 
 export function fordert(h, sp, t) {

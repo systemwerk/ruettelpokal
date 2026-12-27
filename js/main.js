@@ -247,7 +247,10 @@ async function disziplinen() {
   let name = await meinName(); if (!name) return;
   for (;;) {
     zeige(t => b.programmBild(t, 'DISZIPLIN WÄHLEN'), 0, 'Disziplin wählen'); warteMusik();
-    const w = await frage(f => [block('neun', ...SPIELE.map(s => taste({ id: s.id, t: s.kurz, sym: s.id, probe: beta(GRUPPEN[s.gruppe]) }, f))), taste({ id: 'name', t: 'Es spielt: ' + name }, f)], { zurueck: null });
+    // Jede Gruppe ist eine Spalte unter ihrem Bild; hat eine Gruppe mehr Spiele, werden ihre Tasten flacher
+    const je = GRUPPEN.map((_, i) => SPIELE.filter(s => s.gruppe === i).length), ggt = (a, c) => c ? ggt(c, a % c) : a, zeilen = je.reduce((a, c) => a * c / ggt(a, c)), viel = Math.max(...je) > 3;
+    const w = await frage(f => { const raster = block('neun', ...SPIELE.map(s => { const k = taste({ id: s.id, t: s.kurz, sym: s.id, klasse: je[s.gruppe] > 3 ? 'flach' : '', probe: beta(GRUPPEN[s.gruppe]) }, f); k.style.gridColumn = s.gruppe + 1; k.style.gridRow = 'span ' + zeilen / je[s.gruppe]; return k; })); raster.style.gridTemplateRows = `repeat(${zeilen}, minmax(0, 1fr))`;
+      return [raster, taste({ id: 'name', t: 'Es spielt: ' + name, sym: 'einzeln', klasse: 'klein' }, f)]; }, { zurueck: null, modus: viel ? 'menue viel' : 'menue' });
     if (!w) return;
     if (w === 'name') { name = await namen({ einer: true }) || name; continue; }
     await einzeln(spielMit(w), name);

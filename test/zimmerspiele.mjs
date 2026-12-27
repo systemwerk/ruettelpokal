@@ -6,7 +6,7 @@ assert.deepEqual(o.plaetze(tief, e(10, 9, 11)), [1, 0, 2]); assert.deepEqual(o.p
 assert.deepEqual(o.plaetze(tief, e(9, 9, 11, 12)), [0, 0, 2, 3], 'zweimal Gold, kein Silber'); assert.deepEqual(o.plaetze(tief, e(9, 10, 10, 12)), [0, 1, 1, 3], 'zweimal Silber, keine Bronze');
 const s = o.spiegel(['A', 'B', 'C'], [tief, hoch, tief], [e(9, 10, 11), e(1, 5, 9), e(9)]); // die dritte Disziplin laeuft noch
 assert.deepEqual(s.map(z => [z.name, z.m, z.rang]), [['A', [1, 0, 1], 0], ['C', [1, 0, 1], 0], ['B', [0, 2, 0], 2]]);
-for (let n = 2; n <= 8; n++) for (let d = 0; d < 9; d++) { const l = o.laeufe(n, d); assert.deepEqual(l.flat().sort(), [...Array(n).keys()]); assert.equal(l.filter(x => x.length === 1).length, n % 2); }
+for (let n = 2; n <= 8; n++) for (let d = 0; d < SPIELE.length; d++) { const l = o.laeufe(n, d); assert.deepEqual(l.flat().sort(), [...Array(n).keys()]); assert.equal(l.filter(x => x.length === 1).length, n % 2); }
 assert.equal(new Set([0, 1, 2].map(d => o.laeufe(3, d).at(-1)[0])).size, 3, 'bei dreien ist jeder einmal allein dran');
 // Im Doppelbild teilen sich zwei Spiele den Bildpuffer: jedes muss ihn uebermalen (bis auf ein paar Punkte Schnee am Schanzentisch, die main.js vorher weiss fuellt)
 for (const sp of SPIELE) { const x = sp.neu({ seed: 5, name: 'A', farben: flagge('A'), tasten() {}, geist: null, rekordWeite: 0 }), tipp = i => ({ l: i % 40 < 20, r: i % 40 >= 20, lp: i % 40 === 0, rp: i % 40 === 20 });

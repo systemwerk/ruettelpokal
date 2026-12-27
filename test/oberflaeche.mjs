@@ -17,7 +17,7 @@ async function neu(name, hash = '', ctx) {
   return { s, c, bild, druecke, passt };
 }
 const teil = process.env.TEIL || 'alles';
-if (teil === 'alles') for (const g of Object.keys(geraete)) {
+if (teil === 'alles' || teil === 'rundgang') await Promise.all(Object.keys(geraete).map(async g => {
   const { s, c, bild, druecke, passt } = await neu(g); await s.waitForTimeout(300); await bild('0-an'); await passt('Einschalten');
   await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Neuer Pokal' }).waitFor(); await s.waitForTimeout(900); await bild('1-titel'); await passt('Titel');
   await druecke('Neuer Pokal'); await s.waitForTimeout(300); await bild('2-anzahl'); await passt('Anzahl'); await druecke('4'); const ein = s.locator('input'); for (const n of ['Oma', 'Jürgen', 'Zoé 😀']) { await ein.fill(n); await ein.press('Enter'); } await ein.fill('Oma'); await ein.press('Enter');
@@ -27,7 +27,7 @@ if (teil === 'alles') for (const g of Object.keys(geraete)) {
   pruef(await s.locator('.daumen').count() === 2, g + ' zwei Daumentasten'); await s.locator('#stopp').click(); await s.waitForTimeout(150); await bild('7-pause'); await passt('Pause'); await druecke('Zum Titel');
   await s.locator('.taste', { hasText: 'Pokal fortsetzen' }).waitFor(); pruef(true, g + ' Pokal bleibt gespeichert'); await passt('Titel mit Fortsetzen'); await bild('8-fort');
   await druecke('Eine Disziplin'); await ein.fill('Leo'); await druecke('Weiter'); await s.locator('.neun').waitFor(); await s.waitForTimeout(200); await bild('9-neun'); await passt('Neun'); await s.keyboard.press('Escape'); await druecke('Rekorde'); await s.waitForTimeout(200); await bild('10-rekorde'); await passt('Rekorde'); await c.close();
-}
+}));
 for (const gruppe of teil === 'alles' ? ['Winter'] : teil === 'pokal' ? (process.env.GRUPPE || 'Winter,Sommer,Rennen').split(',') : []) { // Ganzer Pokal zu zweit, im Zeitraffer und blind getippt
   const c = await br.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'de-DE' });
   await c.addInitScript(() => { let z = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => o(() => { z += 60; f(z); }); performance.now = () => z; });
@@ -39,7 +39,7 @@ for (const gruppe of teil === 'alles' ? ['Winter'] : teil === 'pokal' ? (process
   }
   await s.waitForTimeout(700); await bild(`p-${gruppe}-ehrung`); pruef(da && /geht an (OMA|LEO)/.test(await s.locator('#ansage').textContent()), `${gruppe}-Pokal zu zweit bis zur Siegerehrung, ${gesehen} Tafeln: ${await s.locator('#ansage').textContent()}`); pruef(!(await s.evaluate(() => localStorage.rp_pokal)), gruppe + ' gespeicherter Pokal ist aufgeräumt'); await c.close();
 }
-if (teil === 'alles') { // Herausforderung annehmen und ein ganzes Rennen mit zwei Fingern fahren
+if (teil === 'alles' || teil === 'rennen') { // Herausforderung annehmen und ein ganzes Rennen mit zwei Fingern fahren
   const { s, c, bild, druecke } = await neu('hoch', '#d=sprint&p=10.02&n=OMA&s=77'); await druecke('Einschalten'); await s.locator('.taste', { hasText: 'Annehmen' }).waitFor(); await s.waitForTimeout(500); await bild('h1-fordert'); pruef(!(await s.evaluate(() => location.hash)), 'Link aus der Adresse genommen');
   await druecke('Annehmen'); await s.locator('input').fill('Leo'); await druecke('Weiter'); await druecke('Los'); const cdp = await c.newCDPSession(s); let i = 0; const ende = Date.now() + 100000;
   while (Date.now() < ende && await s.locator('.daumen').count()) { const x = i++ & 1 ? 300 : 90; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 560, id: 1 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await s.waitForTimeout(45); if (i === 120) await bild('h2-lauf'); }
@@ -70,7 +70,8 @@ if (teil === 'alles' || teil === 'menue') await Promise.all(Object.keys(geraete)
   await s.locator('.neun .taste').first().click(); await s.waitForTimeout(300); await bild('m3-anleitung'); await passt('Anleitung'); await druecke('Los'); await s.waitForTimeout(200); pruef(await oben() === 'Pause', g + ' im Spiel steht Pause'); await bild('m4-spiel');
   await zurueck(); await s.waitForTimeout(200); await bild('m5-pause'); await passt('Pause'); pruef(await oben() === 'Weiter', g + ' in der Pause steht Weiter'); await druecke('Aufhören'); const heim = async () => { for (let i = 0; i < 6 && !(await s.locator('.taste', { hasText: 'Neuer Pokal' }).count()); i++) { await zurueck(); await s.waitForTimeout(150); } }; await heim();
   await druecke('Neuer Pokal'); await druecke('2'); await druecke('Weiter'); await s.waitForTimeout(300); await bild('m6-programm'); await passt('Programm'); await druecke('Winter'); await s.waitForTimeout(200); await heim(); await s.locator('.taste', { hasText: 'Pokal fortsetzen' }).waitFor(); await s.waitForTimeout(300); await bild('m7-fortsetzen'); await passt('Titel mit Fortsetzen');
-  await druecke('Rekorde'); await s.waitForTimeout(300); await bild('m8-rekorde'); await passt('Rekorde'); await c.close();
+  await druecke('Rekorde'); await s.waitForTimeout(300); await bild('m8-rekorde'); await passt('Rekorde'); await zurueck();
+  await druecke('Eine Disziplin'); await s.locator('.neun .taste', { hasText: 'Schwimmen' }).click(); await s.waitForTimeout(300); await bild('m9-schwimmen'); await passt('Schwimmen Anleitung'); pruef(await s.evaluate(() => { const l = document.querySelector('.anleitung'); return l.scrollHeight <= l.clientHeight + 1; }), g + ' Schwimm-Anleitung ganz zu sehen'); await druecke('Los'); await s.waitForTimeout(2500); await bild('m10-schwimmen'); await c.close();
 }));
 const RAFFER = () => { let z = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => o(() => { z += 100; f(z); }); performance.now = () => z; };
 if (teil === 'alles' || teil === 'zimmer') { // Zimmerspiele am Handy: reihum, mit Unterbrechung, bis zur Schlussfeier

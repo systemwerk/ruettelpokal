@@ -181,7 +181,7 @@ class Schwimmen extends Grund {
   }
 }
 export default {
-  id: 'schwimmen', name: 'WETTSCHWIMMEN', kurz: 'SCHWIMMEN', gruppe: 1, rand: 14, besser: -1, wert: v => zeit(v, 2) + (v < 60 ? ' S' : ''), medaillen: [50.5, 53, 58],
+  id: 'schwimmen', name: 'WETTSCHWIMMEN', kurz: 'SCHWIMMEN', gruppe: 1, rand: 14, besser: -1, wert: v => zeit(v, 2) + (v < 60 ? ' S' : ''), medaillen: [52, 55, 60],
   tasten: ['LINKS', 'RECHTS'],
   hilfe: ['Tippen, wenn der Zeiger links oder rechts ankommt. Hetzen bremst.', 'Luft knapp? Taste kurz halten, dann loslassen.', 'Start und Wende: beide Tasten zugleich.'],
   neu: k => new Schwimmen(k)

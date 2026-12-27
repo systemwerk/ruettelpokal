@@ -19,7 +19,7 @@ bl.einrichten({ adresse: 'https://x.supabase.co', schluessel: '' }); ok(!bl.akti
 gleich(bl.nameFuer(' jürgen '), 'JÜRGEN', 'Name wird Grossschrift'); gleich(bl.nameFuer('MAXIMILIAN'), 'MAXIMILIAN', '10 Zeichen gehen');
 for (const s of ['', '   ', 'MAXIMILIANS', '<B>', '-OMA', 'A★B', null, undefined]) gleich(bl.nameFuer(s), '', 'Name abgelehnt ' + String(s));
 ok(bl.wertOk('bob', 56.67) && !bl.wertOk('bob', 3) && !bl.wertOk('bob', NaN) && !bl.wertOk('bob', Infinity) && !bl.wertOk('bob', '58') && !bl.wertOk('gibtsnicht', 58), 'wertOk');
-gleich(Object.keys(bl.GRENZEN), SPIELE.map(s => s.id), 'Grenzen fuer genau die neun Disziplinen');
+gleich(Object.keys(bl.GRENZEN), SPIELE.map(s => s.id), 'Grenzen fuer genau die Disziplinen des Spiels');
 for (const s of SPIELE) ok(s.medaillen.every(m => bl.wertOk(s, m)), 'Medaillenwerte liegen im Bereich: ' + s.id);
 // dieselben Zahlen in SQL und Attrappe
 const sql = fs.readFileSync(new URL('../server/bestenliste.sql', import.meta.url), 'utf8'), ausSql = {};
