@@ -49,21 +49,24 @@ function malSpiele(l, drueber) { // ein Bild oder zwei nebeneinander
 
 // ---------- Tasten im Gehaeuse ----------
 function taste({ t, u, haupt, gross, id, sym, klasse, probe }, ab) {
-  const k = document.createElement('button'); k.type = 'button'; k.className = 'taste' + (haupt ? ' haupt' : '') + (gross ? ' gross' : '') + (klasse ? ' ' + klasse : '');
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'taste' + (haupt ? ' haupt' : '') + (gross ? ' gross' : '') + (sym ? ' mit' : '') + (klasse ? ' ' + klasse : '');
   if (sym) k.innerHTML = symbol(sym);
   const s = document.createElement('span'); s.textContent = t; k.append(s);
   if (u) { const z = document.createElement('small'); z.textContent = u; k.append(z); }
   if (probe) { const z = document.createElement('b'); z.className = 'beta'; z.textContent = 'Beta'; k.append(z); }
   k.addEventListener('click', () => { starten(); FX.weiter(); summ(8); ab(id); }); return k;
 }
-let abbruch = null; // was RUN/STOP gerade ausloest
+let abbruch = null; // was die Taste oben links gerade ausloest
+function stoppBild(sym, t) { // Zurueck im Menue, Pause im Spiel
+  if (stopp.dataset.t === t) return; stopp.dataset.t = t; stopp.innerHTML = symbol(sym); const s = document.createElement('span'); s.textContent = t; stopp.append(s);
+}
 // Zeigt Tasten und wartet auf eine davon. aufbau(fertig) liefert die Elemente.
-function frage(aufbau, { zurueck, modus = 'menue' } = {}) {
+function frage(aufbau, { zurueck, modus = 'menue', oben = ['links', 'Zurück'] } = {}) {
   return new Promise(ok => {
     const fertig = w => { if (deck.dataset.lauf !== nr) return; abbruch = null; ok(w); };
     const nr = deck.dataset.lauf = String(Math.random());
     geraet.className = modus; deck.replaceChildren(...aufbau(fertig).filter(Boolean));
-    stopp.hidden = zurueck === undefined; abbruch = zurueck === undefined ? null : () => fertig(zurueck); gfx.groesse();
+    stopp.hidden = zurueck === undefined; stoppBild(...oben); abbruch = zurueck === undefined ? null : () => fertig(zurueck); gfx.groesse();
     if (mitTasten) (deck.querySelector('input') || deck.querySelector('.haupt') || deck.querySelector('button'))?.focus();
   });
 }
@@ -136,7 +139,7 @@ async function spiele(sp, name, { seed, geist, pokal }) {
   });
   musikStop(); loslassen(); setzeRand(sp.rand); let spiel;
   const feld = () => {
-    geraet.className = doppel ? 'doppel' : 'spiel'; stopp.hidden = false; const alt = pads; pads = {};
+    geraet.className = doppel ? 'doppel' : 'spiel'; stopp.hidden = false; stoppBild('pause', 'Pause'); const alt = pads; pads = {};
     wer.forEach((_, i) => PLATZ[i].forEach((s, j) => {
       const d = block('taste daumen ' + 'lr'[j]), z = document.createElement('span'); d.innerHTML = symbol(j ? 'rechts' : 'links'); z.textContent = alt[s] && spiel ? wort(alt[s]).textContent : sp.tasten[j]; d.append(z);
       if (tastaturDa) { const u = document.createElement('small'); u.textContent = doppel ? TASTEN2[i][j] : TASTEN1[j]; d.append(u); } pads[s] = d;
@@ -148,7 +151,7 @@ async function spiele(sp, name, { seed, geist, pokal }) {
   const aus = await new Promise(ok => {
     const pausiere = async () => {
       if (!lauf || lauf.pause) return; lauf.pause = true; loslassen(); schlafen(true);
-      const w = await wahl([{ id: 'weiter', t: 'Weiter', haupt: true }, !pokal && { id: 'neu', t: 'Von vorn' }, { id: 'ab', t: pokal ? 'Zum Titel' : 'Aufhören', u: pokal ? pokal === 'zimmer' ? 'Die Spiele warten auf euch' : 'Der Pokal wartet auf dich' : '' }], { zurueck: 'weiter', modus: doppel ? 'doppel' : 'menue' });
+      const w = await wahl([{ id: 'weiter', t: 'Weiter', sym: 'fort', haupt: true }, !pokal && { id: 'neu', t: 'Von vorn', sym: 'vorn' }, { id: 'ab', t: pokal ? 'Zum Titel' : 'Aufhören', sym: pokal ? 'haus' : 'links', u: pokal ? pokal === 'zimmer' ? 'Die Spiele warten auf euch' : 'Der Pokal wartet auf dich' : '' }], { zurueck: 'weiter', modus: doppel ? 'doppel' : 'menue', oben: ['fort', 'Weiter'] });
       schlafen(false);
       if (w === 'ab') { still(); lauf = null; pads = {}; ok(null); return; }
       if (w === 'neu') { still(); pads = {}; feld(); spiel = neu(); lauf.spiele = spiel; } else feld();
@@ -232,7 +235,7 @@ async function einzeln(sp, name, gegner) {
       const neu = merke(sp, name, e.wert, e.weite), m = medaille(sp, e.wert); spielHymne(name);
       const ergebnisBild = () => zeige(t => b.ergebnis({ name, sp, wert: e.wert, text: e.text, medaille: m, neu, gegner: gegner && { name: gegner.n, wert: gegner.w } }, t), 6, `${name}: ${sp.wert(e.wert)}`); ergebnisBild();
       let w, kopiert, drin; do {
-        w = await wahl([{ id: 'nochmal', t: 'Nochmal', haupt: true }, listeDa() && bl.nameFuer(name) && !drin && { id: 'liste', t: 'In die Bestenliste', u: 'Öffentlich sichtbar, Spitzname reicht', probe: beta('LISTE') }, { id: 'teilen', t: kopiert ? 'Link ist kopiert' : gegner ? 'Zurückschicken' : 'Herausfordern', u: kopiert ? 'Jetzt im Chat einfügen' : 'Link mit deinem Ergebnis' }, { id: 'zurueck', t: 'Zurück' }], { zurueck: 'zurueck' });
+        w = await wahl([{ id: 'nochmal', t: 'Nochmal', sym: 'vorn', haupt: true }, listeDa() && bl.nameFuer(name) && !drin && { id: 'liste', t: 'In die Bestenliste', sym: 'rekorde', u: 'Öffentlich sichtbar, Spitzname reicht', probe: beta('LISTE') }, { id: 'teilen', sym: 'teilen', t: kopiert ? 'Link ist kopiert' : gegner ? 'Zurückschicken' : 'Herausfordern', u: kopiert ? 'Jetzt im Chat einfügen' : 'Link mit deinem Ergebnis' }, { id: 'zurueck', t: 'Zurück', sym: 'links' }], { zurueck: 'zurueck' });
         if (w === 'teilen') kopiert = await forderung(sp, name, e.wert, s) === 'kopiert';
         if (w === 'liste') { drin = await eintragen(sp, name, e.wert); ergebnisBild(); }
       } while (w === 'teilen' || w === 'liste');
@@ -261,7 +264,7 @@ async function eintragen(sp, name, wert) { // true, wenn das Ergebnis angekommen
 async function weltListe() { // blaettert durch alle Disziplinen
   for (let i = 0; ;) {
     const sp = SPIELE[i]; let l; zeige(t => bl.malListe(sp, l, t, lade('name', '')), 6, 'Bestenliste ' + sp.name); bl.liste(sp).then(x => { l = x; });
-    const w = await wahl([[{ id: -1, t: '◀ Vorige' }, { id: 1, t: 'Nächste ▶' }], { id: 0, t: 'Zurück', haupt: true }], { zurueck: 0 });
+    const w = await wahl([[{ id: -1, t: 'Vorige', sym: 'links', klasse: 'klein' }, { id: 1, t: 'Nächste', sym: 'rechts', klasse: 'klein' }], { id: 0, t: 'Zurück', sym: 'links', haupt: true }], { zurueck: 0 });
     if (!w) return; i = (i + w + SPIELE.length) % SPIELE.length;
   }
 }
@@ -271,13 +274,13 @@ async function duell() {
   const wer = await namen({ zwei: true }); if (!wer) return;
   let erg = null; for (;;) {
     zeige(t => b.duell(wer, erg, t), 6, erg ? `${wer[erg.sieger]} gewinnt ${Math.max(...erg.stand)} zu ${Math.min(...erg.stand)}` : `${wer[0]} gegen ${wer[1]}`); if (!erg) warteMusik();
-    const w = await frage(f => [!erg && satz(DUELLHILFE), block('tasten', taste({ id: 1, t: erg ? 'Revanche' : 'Los', haupt: true, gross: true }, f), erg && taste({ id: 0, t: 'Zum Titel' }, f))], { zurueck: 0 }); if (!w) return;
+    const w = await frage(f => [!erg && satz(DUELLHILFE), block('tasten', taste({ id: 1, t: erg ? 'Revanche' : 'Los', haupt: true, gross: true }, f), erg && taste({ id: 0, t: 'Zum Titel', sym: 'haus' }, f))], { zurueck: 0 }); if (!w) return;
     musikStop(); duellLaeuft = true; abbruch = null; try { erg = await spielePong({ eltern: document.body, namen: wer }) || erg; } finally { duellLaeuft = false; }
   }
 }
 
 // ---------- Pokal ----------
-const PUNKTE = [5, 3, 2, 1];
+const PUNKTE = [5, 3, 2, 1], ZAHLWORT = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][SPIELE.length] || SPIELE.length;
 function wertung(st, i) { // Platz, Tagespunkte und Summe nach Disziplin i
   const summe = st.spieler.map(() => 0), siege = [...summe]; let plus = [];
   for (let d = 0; d <= i; d++) {
@@ -315,7 +318,7 @@ async function pokal(st) {
   const z = wertung(st, st.liste.length - 1); sichere('pokal', null); spielHymne(z[0].name); FX.jubel(1); summ([60, 40, 60, 40, 160]);
   zeige(t => b.ehrung(z, t, allein), 6, `Der Pokal geht an ${z[0].name}`);
   let w, kopiert; do {
-    w = await wahl([{ id: 'nochmal', t: 'Revanche', u: 'Gleiche Leute, neue Runde', haupt: true }, { id: 'teilen', t: kopiert ? 'Text ist kopiert' : 'Ergebnis verschicken' }, { id: 'titel', t: 'Zum Titel' }]);
+    w = await wahl([{ id: 'nochmal', t: 'Revanche', sym: 'vorn', u: 'Gleiche Leute, neue Runde', haupt: true }, { id: 'teilen', t: kopiert ? 'Text ist kopiert' : 'Ergebnis verschicken', sym: 'teilen' }, { id: 'titel', t: 'Zum Titel', sym: 'haus' }]);
     if (w === 'teilen') kopiert = await verschicke(`Rüttelpokal: ${z.map((s, i) => `${i + 1}. ${s.name} (${s.punkte})`).join(', ')}.`, HIER) === 'kopiert';
   } while (w === 'teilen');
   if (w === 'nochmal') return pokal(neuerPokal(st.spieler, st.liste));
@@ -324,7 +327,7 @@ const neuerPokal = (spieler, liste) => ({ spieler, liste, seeds: liste.map(id =>
 const pokalGueltig = st => st && Array.isArray(st.spieler) && st.spieler.length && Array.isArray(st.liste) && st.liste.every(spielMit) && st.i < st.liste.length && Array.isArray(st.erg);
 async function programm() { // welche Disziplinen? null = zurueck
   zeige(t => b.programmBild(t), 0, 'Welche Spiele?'); warteMusik();
-  const w = await frage(f => [reihe(...GRUPPEN.map((n, i) => taste({ id: i, t: n, u: beta(n) ? 'Beta' : '3 Spiele', haupt: !beta(n) && GRUPPEN.some(beta) }, f))), block('tasten', taste({ id: 3, t: 'Querbeet', u: 'Aus jeder Gruppe eins, ausgelost', probe: GRUPPEN.some(beta) }, f), taste({ id: 4, t: 'Alle neun', u: 'Der große Pokal', haupt: !GRUPPEN.some(beta), probe: GRUPPEN.some(beta) }, f))], { zurueck: null });
+  const w = await frage(f => [reihe(...GRUPPEN.map((n, i) => taste({ id: i, t: n, sym: n.toLowerCase(), u: beta(n) ? 'Beta' : SPIELE.filter(s => s.gruppe === i).length + ' Spiele', haupt: !beta(n) && GRUPPEN.some(beta) }, f))), block('tasten', taste({ id: 3, t: 'Querbeet', sym: 'querbeet', u: 'Aus jeder Gruppe eins, ausgelost', probe: GRUPPEN.some(beta) }, f), taste({ id: 4, t: 'Alle ' + ZAHLWORT, sym: 'alle', u: 'Der große Pokal', haupt: !GRUPPEN.some(beta), probe: GRUPPEN.some(beta) }, f))], { zurueck: null });
   if (w === null) return null;
   const l = w === 4 ? SPIELE : w === 3 ? [0, 1, 2].map(i => { const a = SPIELE.filter(s => s.gruppe === i); return a[Math.random() * a.length | 0]; }) : SPIELE.filter(s => s.gruppe === w);
   return l.map(s => s.id);
@@ -340,7 +343,7 @@ async function neueSpiele() {
   const alt = lade('zimmer', null);
   if (pokalGueltig(alt)) {
     zeige(t => zs.medaillenspiegel(zs.spiegel(alt.spieler, alt.liste.map(spielMit), alt.erg), t, `SPIEL ${alt.i + 1} VON ${alt.liste.length}`), 6, zs.NAME); warteMusik();
-    const w = await wahl([{ id: 'fort', t: 'Spiele fortsetzen', u: alt.spieler.join(', ').slice(0, 30), haupt: true }, { id: 'neu', t: 'Neue Spiele' }], { zurueck: 0 }); if (!w) return; if (w === 'fort') return zimmerspiele(alt);
+    const w = await wahl([{ id: 'fort', t: 'Spiele fortsetzen', sym: 'fort', u: alt.spieler.join(', ').slice(0, 30), haupt: true }, { id: 'neu', t: 'Neue Spiele', sym: 'zimmer' }], { zurueck: 0 }); if (!w) return; if (w === 'fort') return zimmerspiele(alt);
   }
   const spieler = await mannschaft(2); if (!spieler) return; const liste = await programm(); if (!liste) return; let doppel = false;
   if (gleichzeitigGeht()) {
@@ -380,13 +383,13 @@ async function zimmerspiele(st) {
   }
   const z = stand(); sichere('zimmer', null); summ([60, 40, 60, 40, 160]); let kopiert;
   const w = await siegerehrung(z.filter(x => x.rang < 3).map(x => ({ ...x, text: zs.medaillenKurz(x.m) })), { kopf: 'SCHLUSSFEIER', titel: z[1].rang ? 'GESAMTSIEG: ' + z[0].name : 'GETEILTER GESAMTSIEG', ende: true }, async () => {
-    for (;;) { const w = await wahl([{ id: 'nochmal', t: 'Revanche', u: 'Gleiche Leute, neue Spiele', haupt: true }, { id: 'teilen', t: kopiert ? 'Text ist kopiert' : 'Medaillenspiegel verschicken' }, { id: 'titel', t: 'Zum Titel' }]);
+    for (;;) { const w = await wahl([{ id: 'nochmal', t: 'Revanche', sym: 'vorn', u: 'Gleiche Leute, neue Spiele', haupt: true }, { id: 'teilen', t: kopiert ? 'Text ist kopiert' : 'Medaillenspiegel verschicken', sym: 'teilen' }, { id: 'titel', t: 'Zum Titel', sym: 'haus' }]);
       if (w !== 'teilen') return w; kopiert = await verschicke(`${zs.NAME} beim Rüttelpokal: ${z.map(x => `${x.rang + 1}. ${x.name} (${zs.medaillenText(x.m)})`).join(', ')}.`, HIER) === 'kopiert'; } });
   if (w === 'nochmal') return zimmerspiele({ ...neuerPokal(st.spieler, st.liste), doppel: st.doppel });
 }
 
 // ---------- Los geht's ----------
-async function rekordTafel() { zeige(t => b.rekorde(lade('rekorde', {}), t), 6, 'Rekorde auf diesem Handy'); await frage(f => [satz('Die besten Ergebnisse auf diesem Handy.'), listeDa() && taste({ id: 2, t: 'Bestenliste für alle', probe: beta('LISTE') }, f), taste({ id: 1, t: 'Zurück', haupt: true, klasse: 'unten-an' }, f)], { zurueck: 1 }) === 2 && await weltListe(); }
+async function rekordTafel() { zeige(t => b.rekorde(lade('rekorde', {}), t), 6, 'Rekorde auf diesem Handy'); await frage(f => [satz('Die besten Ergebnisse auf diesem Handy.'), listeDa() && taste({ id: 2, t: 'Bestenliste für alle', probe: beta('LISTE') }, f), taste({ id: 1, t: 'Zurück', sym: 'links', haupt: true, klasse: 'unten-an' }, f)], { zurueck: 1 }) === 2 && await weltListe(); }
 async function los() {
   const gegner = ausLink();
   await frage(f => [taste({ id: 1, t: 'Einschalten', haupt: true, gross: true }, f), satz('Zwei Daumen genügen. Mit Ton macht es mehr Spaß.')]);
@@ -394,13 +397,13 @@ async function los() {
     setTimeout(() => roehre.classList.add('laedt'), 500); setTimeout(() => roehre.classList.remove('laedt'), 1600); await new Promise(r => setTimeout(r, 2200)); }
   if (gegner) {
     spielHymne(gegner.n); zeige(t => b.fordert(gegner, gegner.sp, t), 2, `${gegner.n} fordert dich heraus: ${gegner.sp.name}, ${gegner.sp.wert(gegner.w)}`);
-    if (await wahl([{ id: 1, t: 'Annehmen', haupt: true, gross: true }, { id: 0, t: 'Zum Titel' }], { zurueck: 0 })) { const n = await meinName(); if (n) await einzeln(gegner.sp, n, gegner); }
+    if (await wahl([{ id: 1, t: 'Annehmen', haupt: true, gross: true }, { id: 0, t: 'Zum Titel', sym: 'haus' }], { zurueck: 0 })) { const n = await meinName(); if (n) await einzeln(gegner.sp, n, gegner); }
   }
   for (let kopiert = false; ;) {
     const st = lade('pokal', null), fort = pokalGueltig(st);
     if (szene !== titelBild) zeige(titelBild, 6, 'Rüttelpokal'); titelMusik();
-    const w = await wahl([fort && { id: 'fort', t: 'Pokal fortsetzen', u: `${st.spieler.join(', ').slice(0, 30)}: Spiel ${Math.min(st.i + 1, st.liste.length)} von ${st.liste.length}`, haupt: true }, [{ id: 'neu', t: 'Neuer Pokal', haupt: !fort }, frei('ZIMMER') && { id: 'zimmer', t: zs.NAME, haupt: !fort, probe: beta('ZIMMER') }], frei('DUELL') ? [{ id: 'einzeln', t: 'Eine Disziplin' }, { id: 'duell', t: 'Duell zu zweit', probe: beta('DUELL') }] : { id: 'einzeln', t: 'Eine Disziplin', u: fort ? '' : 'Üben und andere herausfordern' }, [{ id: 'rekorde', t: 'Rekorde' }, { id: 'teilen', t: kopiert ? 'Link kopiert' : 'Spiel verschicken' }]]);
-    if (w === 'teilen') { kopiert = await verschicke('Rüttelpokal: neun Disziplinen, zwei Daumen. Wer holt den Pokal?', HIER) === 'kopiert'; continue; }
+    const w = await wahl([fort && { id: 'fort', t: 'Pokal fortsetzen', sym: 'fort', klasse: 'knapp', u: `Spiel ${Math.min(st.i + 1, st.liste.length)} von ${st.liste.length}: ${st.spieler.join(', ')}`, haupt: true }, [{ id: 'neu', t: 'Neuer Pokal', u: 'Um Punkte', sym: 'pokal', haupt: !fort }, frei('ZIMMER') && { id: 'zimmer', t: zs.NAME, u: 'Um Medaillen', sym: 'zimmer', haupt: !fort, probe: beta('ZIMMER') }], frei('DUELL') ? [{ id: 'einzeln', t: 'Eine Disziplin', u: 'Allein üben', sym: 'einzeln' }, { id: 'duell', t: 'Duell zu zweit', u: 'Ballspiel', sym: 'duell', probe: beta('DUELL') }] : { id: 'einzeln', t: 'Eine Disziplin', sym: 'einzeln', u: 'Üben und andere herausfordern' }, [{ id: 'rekorde', t: 'Rekorde', sym: 'rekorde', klasse: 'klein' }, { id: 'teilen', t: kopiert ? 'Link kopiert' : 'Verschicken', sym: 'teilen', klasse: 'klein' }]]);
+    if (w === 'teilen') { kopiert = await verschicke(`Rüttelpokal: ${ZAHLWORT} Disziplinen, zwei Daumen. Wer holt den Pokal?`, HIER) === 'kopiert'; continue; }
     kopiert = false;
     if (w === 'fort') await pokal(st); if (w === 'neu') await neuerAblauf(); if (w === 'zimmer') await neueSpiele(); if (w === 'einzeln') await disziplinen(); if (w === 'duell') await duell(); if (w === 'rekorde') await rekordTafel();
   }

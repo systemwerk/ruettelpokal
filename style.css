@@ -27,6 +27,10 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 #leiste { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 calc(var(--rechts) + 12px) 0 calc(var(--links) + 12px); border-top: 4px solid var(--gehaeuse-kante); }
 #leiste button { height: 44px; min-width: 44px; padding: 0 4px; display: flex; align-items: center; gap: 8px; margin-top: -4px; }
 #stopp[hidden] { display: none; } #ton { margin-left: auto; }
+/* Zurueck und Pause: eine kleine Taste, damit man sie als Knopf erkennt (Tippflaeche bleibt 44 hoch) */
+#leiste #stopp { padding: 0 12px 2px 8px; gap: 6px; background: linear-gradient(var(--taste), var(--taste)) 0 4px / 100% 36px no-repeat; color: var(--schrift); position: relative; }
+#stopp::before { content: ''; position: absolute; inset: 4px 0; box-shadow: inset 0 3px var(--taste-kante), inset 0 -4px var(--taste-tief); pointer-events: none; }
+#stopp:active { transform: translateY(2px); } #stopp svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 #ton i { width: 12px; height: 6px; background: #4a1512; box-shadow: 0 0 0 2px var(--taste-tief); }
 #ton[aria-pressed=true] i { background: #ff5a48; }
 #deck { min-height: 0; padding: 0 calc(var(--rechts) + 12px) calc(var(--unten) + 14px) calc(var(--links) + 12px); display: flex; flex-direction: column; gap: 10px; }
@@ -46,6 +50,16 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
 .reihe { display: flex; gap: 10px; flex: 1 1 auto; max-height: 72px; }
 .reihe .taste { flex: 1 1 0; min-width: 0; text-align: center; align-items: center; max-height: none; }
 .unten-an { margin-top: auto; }
+/* Tasten mit Zeichen: in einer Reihe steht es ueber dem Wort, sonst links davon */
+.taste svg { fill: currentColor; }
+.taste.mit svg { width: 28px; height: 28px; flex: none; }
+.tasten > .taste.mit, .taste.mit.klein, .taste.mit.unten-an { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-content: center; align-items: center; text-align: left; }
+.tasten > .taste.mit svg, .taste.mit.klein svg, .taste.mit.unten-an svg { grid-row: 1 / span 2; } .taste.mit.gross { justify-content: center; grid-template-columns: 28px auto; }
+.taste.mit > span:only-of-type:last-child { grid-row: 1 / span 2; }
+.reihe:has(.mit:not(.klein)) { max-height: 96px; } .reihe .taste.mit:not(.klein) { padding: 6px 4px 10px; gap: 1px; line-height: 22px; } .reihe .taste.mit small { line-height: 18px; }
+.reihe .taste.mit.klein { grid-template-columns: 24px auto; column-gap: 8px; justify-content: center; } .taste.mit.klein svg { width: 24px; height: 24px; }
+.reihe:has(.klein) { flex: 0 0 auto; }
+.taste.knapp small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Noch in Erprobung */
 .taste .beta { position: absolute; top: 5px; right: 6px; font-weight: 400; line-height: 16px; padding: 0 3px; background: #edf171; color: #1b1613; }
@@ -97,6 +111,10 @@ button, input { font: inherit; color: inherit; border: 0; border-radius: 0; back
   #deck, .tasten { gap: 8px; } .taste { min-height: 46px; padding: 4px 12px 8px; } .anleitung { gap: 5px; line-height: 20px; }
 }
 @media (max-height: 500px) and (orientation: portrait) { .menue #bild { width: min(100%, calc((var(--sicht, 100dvh) * .37) * 4 / 3)); } .taste { min-height: 44px; } }
+@media (max-height: 620px) { .reihe .taste.mit:not(.klein) { padding: 3px 4px 7px; line-height: 20px; } .reihe .taste.mit:not(.klein) svg { width: 24px; height: 24px; } .reihe .taste.mit small { line-height: 16px; } }
+@media (max-height: 420px) { .reihe .taste.mit:not(.klein) small { display: none; } }
+/* Mit „Pokal fortsetzen“ sind es vier Zeilen: auf kleinen Handys fallen dann die Unterzeilen weg */
+@media (max-height: 620px) and (orientation: portrait) { .tasten:has(> .taste + .reihe + .reihe + .reihe) .reihe .taste.mit:not(.klein) small { display: none; } }
 @media (max-height: 620px) { .neun { gap: 6px; } .neun .taste { padding: 2px 2px 6px; gap: 0; line-height: 16px; } .neun svg { width: 28px; height: 28px; } }
 @media (max-width: 339px) { #leiste span { font-size: 16px; } .taste { padding-inline: 8px; } }
 
