@@ -4,7 +4,7 @@ const DATEIEN = [
   './', 'style.css', 'manifest.webmanifest', 'fonts/ruettel-hoch.woff2', 'bilder/zeichen-192.png', 'bilder/zeichen-180.png',
   'js/main.js', 'js/stand.js', 'js/gfx.js', 'js/bilder.js', 'js/font.js', 'js/flagge.js', 'js/symbole.js', 'js/ton.js', 'js/zufall.js',
   'js/spiele/alle.js', 'js/spiele/teile.js', 'js/spiele/skisprung.js', 'js/spiele/biathlon.js', 'js/spiele/bob.js', 'js/spiele/sprint.js',
-  'js/spiele/turmsprung.js', 'js/spiele/kajak.js', 'js/spiele/rennen.js',
+  'js/spiele/turmsprung.js', 'js/spiele/kajak.js', 'js/spiele/schwimmen.js', 'js/spiele/rennen.js',
   'js/pong.js', 'js/zimmerspiele.js', 'js/bestenliste.js', 'js/bestenliste-zugang.js',
 ];
 // Unter derselben Adresse liegen weitere Projekte, deshalb nur Speicher mit eigenem Vorsatz anfassen.

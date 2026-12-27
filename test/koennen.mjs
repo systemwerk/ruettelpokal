@@ -57,6 +57,19 @@ export const BOTS = {
       if (t >= nae) { seite = fehler > .12 ? 1 : fehler < -.12 ? 0 : seite ^ 1; nae = t + 1 / (3.2 + 2.6 * k); bis = t + .07; }
       return t < bis ? (seite ? { r: 1 } : { l: 1 }) : {};
     };
+  },
+  schwimmen(s, k, r) {
+    const streu = () => (r() + r() - 1) * (.15 + .33 * (1 - k)); let nr = -1, fehler = 0, bis = 0, seite = 1, luft = 0, kehr = streu(), los = .16 + .25 * (1 - k) + r() * .08;
+    const beide = { l: 1, r: 1 }, taste = () => seite === 2 ? { r: 1 } : { l: 1 };
+    return t => {
+      if (s.phase === 'warten') return { l: s.pt > .6 }; if (s.phase === 'ziel') return { l: s.pt > 3 }; if (s.phase === 'block') return s.pt > los ? beide : {};
+      if (s.phase === 'flug') return s.pt < .1 ? beide : {}; if (s.phase === 'wand') return 50 - s.d < .8 + (kehr + .02) * s.v ? beide : {}; if (s.phase !== 'zug') return {};
+      if (t < bis) return taste();
+      // Zug nr: der Zeiger kommt in T - seit Sekunden an, fehler verschiebt den Tipp nach vorn oder hinten
+      if (nr < s.nr) { nr = s.nr; fehler = streu(); luft = s.luft < .16 + .22 * k && r() < .25 + .75 * k; }
+      if (fehler < 1 && s.seit >= s.T + Math.min(-.01, fehler)) { fehler = 9; seite = s.seite; if (r() < .12 * (1 - k)) return {}; bis = t + (luft ? 1.05 : .09); return taste(); }
+      return {};
+    };
   }
 };
 const fahrer = (s, k, r) => {
