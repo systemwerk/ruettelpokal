@@ -68,7 +68,7 @@ export function musikStart(st) {
   const takt = () => {
     if (t < ac.currentTime - .5) t = ac.currentTime + .05; // nach Hintergrundpause nicht nachholen
     while (t < ac.currentTime + .16) {
-      if (i >= st.laenge) { if (!st.endlos) { clearInterval(me.id); return; } i = 0; }
+      if (i >= st.laenge) { if (!st.endlos) { clearInterval(me.id); if (st.danach) setTimeout(() => { if (lauf === me) st.danach(); }, Math.max(0, t - ac.currentTime) * 1000 + 500); return; } i = 0; }
       st.spiel(i, t, sd, k); i++; t += sd;
     }
   };
@@ -137,7 +137,8 @@ export function hymne(name) {
     if (marsch && (q % 4 === 0 || q > 11)) k({ art: 'rausch', f: 1, t, d: .03, l: .09, filter: 4800 });
   } };
 }
-export const spielHymne = n => musikStart(hymne(n));
+// Nach der Hymne bleibt es nicht still: die Wartemusik uebernimmt, bis der naechste Bildschirm etwas anderes will
+export const spielHymne = n => musikStart({ ...hymne(n), danach: warteMusik });
 
 // ---------- Effekte ----------
 export const FX = {

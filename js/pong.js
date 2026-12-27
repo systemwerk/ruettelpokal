@@ -6,7 +6,7 @@ import { PAL } from './gfx.js';
 import { BITS, norm } from './font.js';
 import { rng, klemm } from './zufall.js';
 import { flagge } from './flagge.js';
-import { FX, klang, starten, spielHymne, musikStop, musikName, summ } from './ton.js';
+import { FX, klang, starten, spielHymne, musikStop, summ } from './ton.js';
 
 export const NAME = 'DAUMENDUELL';
 export const HILFE = 'Handy hochkant zwischen euch legen. Jeder schiebt seinen Schläger mit dem Daumen im Streifen an seinem Ende. Wer beim Treffen rüttelt, schlägt schärfer – Sieg bei 7.';
@@ -235,7 +235,7 @@ export async function spielePong({ eltern, namen = ['LINKS', 'RECHTS'], seed = (
     function schluss(erg) {
       if (vorbei) return; vorbei = true;
       cancelAnimationFrame(raf); clearTimeout(hymne); ende.abort();
-      if (musikName() === 'hymne' && ui.hymne) musikStop();
+      if (ui.hymne) musikStop();
       wurzel.remove(); fertig(erg);
     }
     // --- Eingabe: jeder Finger gehoert der Haelfte, in der er aufsetzt ---

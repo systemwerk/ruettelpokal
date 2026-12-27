@@ -96,7 +96,7 @@ addEventListener('pointerdown', e => {
   if (e.target.closest('#leiste button')) return;
   const x = e.clientX / innerWidth, s = zuZweit() ? PLATZ.flat()[Math.max(0, Math.min(3, x * 4 | 0))] : x < .5 ? 'l' : 'r'; finger.set(e.pointerId, s); druck(s, true);
 }, { passive: true });
-const hoch = e => { neigZiel = 0; const s = finger.get(e.pointerId); if (s) { finger.delete(e.pointerId); druck(s, false); } };
+const hoch = e => { starten(); neigZiel = 0; const s = finger.get(e.pointerId); if (s) { finger.delete(e.pointerId); druck(s, false); } };
 addEventListener('pointerup', hoch); addEventListener('pointercancel', hoch);
 addEventListener('touchstart', e => { if (spielt() && !e.target.closest('#leiste button')) e.preventDefault(); }, { passive: false });
 addEventListener('touchmove', e => { if (!e.target.closest?.('.anleitung, .namen')) e.preventDefault(); }, { passive: false });
@@ -165,8 +165,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 async function anleitung(sp, name, seed, { zwei, ...o } = {}) { // zwei: beide Namen, wenn gleichzeitig gespielt wird
   const vor = sp.neu({ seed, name, farben: flagge(name), tasten() {}, geist: null, rekordWeite: 0 });
-  zeige(t => { vor.malen(); b.info(sp, t, zwei ? '' : name); }, sp.rand, sp.name + '. ' + sp.hilfe.join(' '));
-  const l = document.createElement('ul'); l.className = 'anleitung'; for (const h of [...sp.hilfe, zwei ? `${zwei[0]} spielt links mit A und D, ${zwei[1]} rechts mit ← und →.` : tastaturDa && 'Tastatur: ← und → oder A und D, Esc hält an.'].filter(Boolean)) { const z = document.createElement('li'); z.textContent = h; l.append(z); }
+  const l = document.createElement('ul'); l.className = 'anleitung'; let dran = -1;
+  // Hat die Disziplin einen Trickfilm, zeigt er die Bedienung; der Satz, der gerade vorgefuehrt wird, bekommt den Pfeil
+  zeige(t => { const n = vor.vorfuehren ? vor.vorfuehren(t) : (vor.malen(), -1); b.info(sp, t, zwei ? '' : name); if (n !== dran && !ruhig.matches) { dran = n; [...l.children].forEach((z, i) => z.classList.toggle('jetzt', i === n)); } }, sp.rand, sp.name + '. ' + sp.hilfe.join(' ')); for (const h of [...sp.hilfe, zwei ? `${zwei[0]} spielt links mit A und D, ${zwei[1]} rechts mit ← und →.` : tastaturDa && 'Tastatur: ← und → oder A und D, Esc hält an.'].filter(Boolean)) { const z = document.createElement('li'); z.textContent = h; l.append(z); }
   const w = await frage(f => [l, taste({ id: 'los', t: 'Los', haupt: true, gross: true }, f)], { zurueck: 'zurueck', ...o }); vor.still(); return w === 'los';
 }
 

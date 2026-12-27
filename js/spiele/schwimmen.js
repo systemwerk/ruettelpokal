@@ -158,13 +158,37 @@ class Schwimmen extends Grund {
     if (this.phase === 'zug') { if (this.not > 0) g.hoch('LUFT WAR ALLE!', 160, 72, 10, { m: 'm', bg: 0 }); else if (this.atem && this.luft > .97) g.hoch('LOSLASSEN', 160, 72, 13, { m: 'm', bg: 0 }); else if (this.luft < .35 && !this.atem) g.hoch('TASTE HALTEN: LUFT HOLEN', 160, 72, (t * 6 | 0) & 1 ? 7 : 1, { m: 'm', bg: 2 }); }
     if (this.phase === 'ziel') { g.gross(zeit(this.wert, 2), 160, 52, 7, { m: 'm', bg: 0, sx: 4, sy: 4 }); if (this.pt > 1) g.hoch((this.sieg ? 'GEWONNEN! ' : '') + 'IM TAKT: ' + this.imTakt() + ' %', 160, 90, 1, { m: 'm', bg: 0 }); }
   }
+  // Anleitung als Trickfilm: die Leiste aus dem Spiel in Zeitlupe, darunter zwei Tasten, die zeigen, wann der Daumen drueckt.
+  // Gibt zurueck, welcher Satz der Anleitung gerade dran ist. Bei t = 6 (ruhige Darstellung) steht der Zeiger links und die linke Taste ist gedrueckt.
+  vorfuehren(t) {
+    const z = t % 15, n = z < 6.5 ? 0 : z < 11 ? 1 : 2, w = z - [0, 6.5, 11][n], u = w % 1, i = w | 0; let l = 0, r = 0, wort = '', fw = 1; // l, r: 1 getippt, 2 gehalten
+    Object.assign(this, { t, phase: 'zug', not: 0, atem: false, luft: .8, T: 1, seit: u, seite: i & 1 ? 1 : 2, gutT: 9, meldT: 9 });
+    const tipp = () => { if (!i || u > .25) return; this.gutT = u; this.gut = 1; this.gutS = 3 - this.seite; this.meld = 'SAUBER!'; this.meldF = 13; this.meldT = u; if (this.gutS === 1) l = 1; else r = 1; };
+    if (n === 0) tipp();
+    else if (n === 1) { // Luft geht aus, Taste halten, loslassen
+      this.luft = w < 1.5 ? .36 - .16 * w : w < 3.3 ? Math.min(1, .12 + (w - 1.5) * .7) : 1;
+      if (w < 1.5) { tipp(); wort = 'DIE LUFT WIRD KNAPP'; fw = 10; } else if (w < 3.3) { this.atem = true; this.seit = 0; r = 2; wort = this.luft < 1 ? 'HALTEN, BIS DER BALKEN VOLL IST' : 'LOSLASSEN'; fw = 13; } else { this.seit = (w - 3.3) / 1.2; this.seite = 1; }
+    } else { // der Zeiger laeuft zur Wand, im gruenen Feld beide Tasten
+      this.v = 2; this.d = this.kehr0 = BAHN - Math.max(IDEAL, KEHR - (KEHR - IDEAL) * w / 2.4); this.phase = w < 2.4 ? 'wand' : 'rolle';
+      if (w >= 2.4) { if (w < 3.1) l = r = 1; wort = 'PERFEKTE WENDE!'; fw = 13; }
+    }
+    g.rect(0, 24, W, 216, 6); g.hoch(n + 1 + '  ' + ['IM TAKT TIPPEN', 'LUFT HOLEN', 'START UND WENDE'][n], 160, 66, 7, { m: 'm' }); this.anzeige(84);
+    for (const s of [1, 2]) { // die zwei Daumentasten
+      const p = s === 1 ? l : r, x = s === 1 ? 30 : 170, y = 122 + (p ? 3 : 0), f = p ? 0 : 1, ri = s === 1 ? -1 : 1, m = x + 20;
+      if (!p) g.rect(x, y + 3, 120, 34, 0); g.rect(x, y, 120, 34, p ? 7 : 11); if (!p) g.rect(x, y, 120, 2, 12);
+      g.poly([m + ri * 9, y + 17, m, y + 9, m, y + 25], f); g.mrect(s === 1 ? m : m - 9, y + 14, 9, 6, f);
+      g.hoch(p === 2 ? 'HALTEN' : p ? 'TIPP!' : s === 1 ? 'LINKS' : 'RECHTS', x + 72, y + 9, f, { m: 'm' });
+    }
+    if (wort) g.text(wort, 160, 165, fw, { m: 'm' });
+    return n;
+  }
   armPhase() { return this.phase === 'zug' ? this.seit / this.T + (this.seite === 2 ? 0 : 1) : 0; }
-  anzeige() { // Taktpendel und Luft
-    const t = this.t, y = UNTEN + 3; g.rect(0, UNTEN, W, 34, 0);
-    if (this.phase === 'warten') { hinweis('TIPPEN: AUF DEN STARTBLOCK', t, UNTEN + 9); return; }
-    if (this.phase === 'plaetze' || this.phase === 'fehlstart') { g.hoch('BEIM SIGNAL: BEIDE TASTEN', 160, UNTEN + 9, 1, { m: 'm' }); return; }
-    if (this.phase === 'block') { g.gross('BEIDE TASTEN!', 160, UNTEN + 9, 7, { m: 'm' }); return; }
-    if (this.phase === 'ziel') { hinweis('TIPPEN: WEITER', t, UNTEN + 9); return; }
+  anzeige(y0 = UNTEN) { // Taktpendel und Luft
+    const t = this.t, y = y0 + 3; g.rect(0, y0, W, 34, 0);
+    if (this.phase === 'warten') { hinweis('TIPPEN: AUF DEN STARTBLOCK', t, y0 + 9); return; }
+    if (this.phase === 'plaetze' || this.phase === 'fehlstart') { g.hoch('BEIM SIGNAL: BEIDE TASTEN', 160, y0 + 9, 1, { m: 'm' }); return; }
+    if (this.phase === 'block') { g.gross('BEIDE TASTEN!', 160, y0 + 9, 7, { m: 'm' }); return; }
+    if (this.phase === 'ziel') { hinweis('TIPPEN: WEITER', t, y0 + 9); return; }
     if (this.phase === 'wand' || this.phase === 'rolle') { // Balken laeuft zur Wand, im gruenen Feld wenden
       const X = r => 292 - klemm(r, 0, KEHR) / KEHR * 264, r = this.phase === 'wand' ? BAHN - this.d : BAHN - this.kehr0, tv = this.phase === 'wand' ? this.v : 2; g.rect(28, y, 268, 13, 11); g.rect(X(IDEAL + .14 * tv), y, X(IDEAL - .14 * tv) - X(IDEAL + .14 * tv), 13, 5); g.rect(X(IDEAL + .06 * tv), y, X(IDEAL - .06 * tv) - X(IDEAL + .06 * tv), 13, 13); g.rect(292, y - 1, 6, 15, 1);
       g.rect(X(r) - 3, y - 2, 6, 17, 0); g.rect(X(r) - 2, y - 2, 4, 17, 7); g.text('IM GRÜNEN: BEIDE TASTEN', 160, y + 20, 7, { m: 'm' }); return;
@@ -183,6 +207,6 @@ class Schwimmen extends Grund {
 export default {
   id: 'schwimmen', name: 'WETTSCHWIMMEN', kurz: 'SCHWIMMEN', gruppe: 1, rand: 14, besser: -1, wert: v => zeit(v, 2) + (v < 60 ? ' S' : ''), medaillen: [52, 55, 60],
   tasten: ['LINKS', 'RECHTS'],
-  hilfe: ['Tippen, wenn der Zeiger links oder rechts ankommt. Hetzen bremst.', 'Luft knapp? Taste kurz halten, dann loslassen.', 'Start und Wende: beide Tasten zugleich.'],
+  hilfe: ['Tippe die Seite, an der der gelbe Zeiger ankommt. Nicht früher.', 'Wird LUFT rot: eine Taste halten, bis der Balken voll ist.', 'Start und Wende: beide Tasten zugleich.'],
   neu: k => new Schwimmen(k)
 };
