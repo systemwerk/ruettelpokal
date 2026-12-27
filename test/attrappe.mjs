@@ -5,7 +5,7 @@
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 const REGELN = { skisprung: [1, 0, 250], biathlon: [-1, 40, 600], bob: [-1, 45, 600], sprint: [-1, 8.5, 60], turmsprung: [1, 0, 600],
-  kajak: [-1, 40, 600], kueste: [-1, 45, 600], pass: [-1, 48, 600], nacht: [-1, 45, 600] };
+  kajak: [-1, 40, 600], schwimmen: [-1, 42, 600], kueste: [-1, 45, 600], pass: [-1, 48, 600], nacht: [-1, 45, 600] };
 const NAME = /^[A-Z0-9ÄÖÜß][A-Z0-9ÄÖÜß .-]{0,9}$/u;
 
 // o.art: 'gut' | 'haengt' (antwortet nie) | 'kaputt' (Antwort ist kein JSON) | 'fehler' (500)
